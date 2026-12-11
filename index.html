@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
-<title>找片推薦工具 — 今晚睇咩好？（IMDb＋TMDB＋豆瓣，57,483 部）</title>
+<title>找片推薦工具 — 今晚睇咩好？（IMDb＋TMDB＋豆瓣，57,484 部）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -144,7 +144,7 @@
       <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，揀 3 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB 同豆瓣數據，涵蓋各國各地電影同獨立片，陪你度過漫漫長夜。</p>
     </div>
     <div class="hero-stats">
-      <div class="stat"><b id="statCount">57,483</b><span>部電影（IMDb＋TMDB＋豆瓣）</span></div>
+      <div class="stat"><b id="statCount">57,484</b><span>部電影（IMDb＋TMDB＋豆瓣）</span></div>
       <div class="stat"><b>20</b><span>個電影類別</span></div>
       <div class="stat"><b>3</b><span>部今晚推薦</span></div>
     </div>
@@ -425,7 +425,7 @@
     </main>
   </div>
 
-  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，唔係即時 AI 分析：按你揀嘅心情、時間、燒腦程度、同行者、類別、地區同語言，用固定計分規則喺 57,483 部電影入面配對。片庫來自 IMDb、TMDB、豆瓣同 Wikidata 公開數據，部分資料或有遺漏，串流上架情況請以各平台最新片單為準。</p>
+  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，唔係即時 AI 分析：按你揀嘅心情、時間、燒腦程度、同行者、類別、地區同語言，用固定計分規則喺 57,484 部電影入面配對。片庫來自 IMDb、TMDB、豆瓣同 Wikidata 公開數據，部分資料或有遺漏，串流上架情況請以各平台最新片單為準。</p>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -433,8 +433,8 @@
 <dialog id="detailDialog"><div class="dialog-body"><button class="close" id="closeDialog" aria-label="關閉">×</button><div id="dialogContent"></div></div></dialog>
 
 <script>
-/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,483 部版本（數據分析 / 規則配對，非即時 AI）
- * 片庫由 movies.json 載入（fetch），共 57,483 部：
+/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,484 部版本（數據分析 / 規則配對，非即時 AI）
+ * 片庫由 movies.json 載入（fetch），共 57,484 部：
  *   - id 1-38：原版 38 部精選電影，curated metadata（腦力/心情/介紹/推薦理由）原封不動
  *   - id 39-20000：IMDb 公開數據（title.basics + title.ratings，2026-12-10 版本）
  *     按評分人數取首 20,000 名，門檻 4,730 人評分；詳見 README.md
@@ -701,6 +701,12 @@ function getRecommendations(){
   top.forEach(m=>shownIds.add(m.id));
   return top;
 }
+/* 海報網址：poster 以「/」開頭係 TMDB 官方海報 path（慳檔案大小，只存 path），
+ * 顯示時加返 TMDB 圖片前綴；完整網址（舊 TMDB／維基百科 infobox）照舊用。 */
+function posterUrl(m){
+  if(!m.poster)return "";
+  return m.poster.startsWith("/") ? "https://image.tmdb.org/t/p/w342"+m.poster : m.poster;
+}
 const moodText={relax:"想放鬆",laugh:"想大笑",heal:"想療癒",cry:"想喊一場",brain:"想燒腦",thrill:"想刺激",romance:"想浪漫",any:"隨便都得"};
 const timeText={90:"90 分鐘內",120:"2 小時內",150:"2.5 小時內",999:"幾長都得"};
 const withText={solo:"自己睇",friends:"同朋友",partner:"同伴侶",family:"同家人"};
@@ -791,7 +797,7 @@ function renderCards(){
   cards.innerHTML=recs.map((m,i)=>`
     <article class="card">
       <div class="poster" style="background:linear-gradient(135deg, ${m.color}, #111 130%)">
-        ${m.poster?`<img class="poster-img" src="${m.poster}" alt="" loading="lazy" onerror="this.remove()">`:''}
+        ${m.poster?`<img class="poster-img" src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()">`:''}
         <div class="poster-top"><span class="rank">${labels[i]||'推薦'}</span><span class="score">${m.year} · ${m.dur} 分鐘</span></div>
         <div class="poster-title">${titleSub(m)?`<span>${titleSub(m)}</span>`:''}<b>${displayTitle(m)}</b></div>
       </div>
@@ -860,7 +866,7 @@ window.openDetail=function(id){
   const descSrc = m.curated ? '' : (!/^\d{4}年/.test(m.desc) ? (m.ds==='wiki' ? 'Wikipedia' : 'TMDB') : '');
   document.getElementById('dialogContent').innerHTML=`
     <div style="height:8px;border-radius:99px;background:${m.color};margin-bottom:16px"></div>
-    ${m.poster?`<img src="${m.poster}" alt="" loading="lazy" onerror="this.remove()" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-bottom:14px;background:#111">`:''}
+    ${m.poster?`<img src="${posterUrl(m)}" alt="" loading="lazy" onerror="this.remove()" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-bottom:14px;background:#111">`:''}
     <h3>${displayTitle(m)}</h3>
     <p style="color:var(--muted);margin:0 0 12px">${titleSub(m)?titleSub(m)+' · ':''}${m.year} · ${m.dur} 分鐘${m.region&&m.region!=="未知"?` · ${m.region}`:''} · ${m.lang==="未知"?"語言未知":m.lang}</p>
     <div class="meta" style="margin-bottom:12px">${metaChips(m)}</div>

@@ -5,15 +5,21 @@
 放喺 repo 根目錄（同 movies.json、index.html、README.md 同層）運行：
     python update_movies.py
 
-做三件事：
+做四件事：
 1. 用 Wikidata SPARQL 搵產地香港、上映日期 2020 年或之後嘅電影，
    同現有片庫對照（IMDb 編號優先，其次片名加年份），缺嘅新增。
 2. 下載 IMDb title.ratings，按 IMDb 編號更新現有片同新片嘅評分／評分人數。
-3. 更新 index.html 同 README.md 入面嘅總片數。
+3. 如果環境變數 TMDB_API_KEY 有值，用 TMDB 官方 API 按 IMDb 編號幫
+   新片同未有海報嘅片補官方海報（只存 poster_path，顯示時加圖片前綴）；
+   冇 key 就跳過海報步驟，照常更新。
+4. 更新 index.html 同 README.md 入面嘅總片數。
 
 安全機制：任何外部來源攞唔到、驗證失敗（總數減少、id 唔連續、JSON 無效）
 或者 movies.json 超過 26 MB，就唔寫任何檔案，以非零狀態退出。
-冇新片又冇評分變化就唔改檔案。所有中文用 OpenCC s2hk 轉繁體。
+冇新片、冇評分變化又冇新海報就唔改檔案。所有中文用 OpenCC s2hk 轉繁體。
+海報只接受官方戲院海報（TMDB／維基百科 infobox）；每月更新唔會用
+Wikidata P18／Commons 圖片做海報，新片冇官方海報就留空，顯示漸變色塊。
+加海報唔會令 movies.json 超過 24,850,000 字節（GitHub 網頁上傳限 25 MB）。
 唯一外部依賴係 OpenCC（pip install opencc-python-reimplemented），其餘用標準庫。
 """
 import collections
@@ -25,10 +31,12 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from opencc import OpenCC
@@ -38,6 +46,12 @@ MOVIES_PATH = BASE / "movies.json"
 INDEX_PATH = BASE / "index.html"
 README_PATH = BASE / "README.md"
 MAX_SIZE = 26_000_000
+# 加海報嘅大小上限：GitHub 網頁上傳限 25 MB，留餘地
+POSTER_SIZE_CAP = 24_850_000
+# 每月更新每次最多 query 幾多部片嘅海報（控制 Actions 運行時間，
+# 填滿大小預算會更早停；未查嘅下個月再查）
+TMDB_QUERY_CAP = 4000
+TMDB_RATE_PER_SEC = 15
 USER_AGENT = "MovieToolUpdater/1.0 (github.com/icybbin/select_movie_tool)"
 
 cc = OpenCC("s2hk")
@@ -182,7 +196,7 @@ def sparql(query):
 def fetch_hk_candidates():
     """產地香港、上映日期 2020 年或之後嘅 Wikidata 項目。"""
     query = """
-SELECT ?item ?imdb ?date ?duration ?image
+SELECT ?item ?imdb ?date ?duration
   (GROUP_CONCAT(DISTINCT ?countryLabel; separator="|") AS ?countries)
   (GROUP_CONCAT(DISTINCT ?genreLabel; separator="|") AS ?genres)
   (SAMPLE(?labelHk) AS ?hk) (SAMPLE(?labelTw) AS ?tw)
@@ -194,7 +208,6 @@ WHERE {
   FILTER(?date >= "2020-01-01T00:00:00Z"^^xsd:dateTime)
   OPTIONAL { ?item wdt:P345 ?imdb. }
   OPTIONAL { ?item wdt:P2047 ?duration. }
-  OPTIONAL { ?item wdt:P18 ?image. }
   OPTIONAL { ?item wdt:P495 ?country. ?country rdfs:label ?countryLabel.
              FILTER(LANG(?countryLabel)="zh-hk" || LANG(?countryLabel)="zh") }
   OPTIONAL { ?item wdt:P136 ?genre. ?genre rdfs:label ?genreLabel.
@@ -205,7 +218,7 @@ WHERE {
   OPTIONAL { ?item rdfs:label ?labelYue. FILTER(LANG(?labelYue)="yue") }
   OPTIONAL { ?item rdfs:label ?labelEn. FILTER(LANG(?labelEn)="en") }
 }
-GROUP BY ?item ?imdb ?date ?duration ?image
+GROUP BY ?item ?imdb ?date ?duration
 ORDER BY ?date
 """
     result = sparql(query)
@@ -262,16 +275,6 @@ def union(lists):
             if item not in out:
                 out.append(item)
     return out
-
-
-def valid_poster(url):
-    try:
-        req = urllib.request.Request(
-            url, method="HEAD", headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return resp.status == 200
-    except Exception:  # noqa: BLE001
-        return False
 
 
 def build_record(row, basics, rating, next_id):
@@ -358,14 +361,120 @@ def build_record(row, basics, rating, next_id):
         record["rating_src"] = "IMDb"
     if row.get("genres") and ("LGBTQ" in row["genres"] or "lesbian" in row["genres"]):
         record["lgbtq"] = True
-    if row.get("image"):
-        url = row["image"].replace(
-            "http://commons.wikimedia.org", "https://commons.wikimedia.org")
-        if "?" not in url:
-            url += "?width=342"
-        if valid_poster(url):
-            record["poster"] = url
+    # 海報只接受官方戲院海報（TMDB／維基百科 infobox）。Wikidata P18／Commons
+    # 多數係演員相、劇照、首映相或展覽相，唔可以當海報；新片留空顯示色塊。
+    # 之後 fill_tmdb_posters() 會用 TMDB 官方 API 補（有 TMDB_API_KEY 先做）。
     return record, dur_estimated
+
+
+_tmdb_rate_lock = threading.Lock()
+_tmdb_next_slot = [0.0]
+
+
+def _tmdb_wait_slot():
+    with _tmdb_rate_lock:
+        now = time.monotonic()
+        slot = max(now, _tmdb_next_slot[0])
+        _tmdb_next_slot[0] = slot + 1.0 / TMDB_RATE_PER_SEC
+    delay = slot - now
+    if delay > 0:
+        time.sleep(delay)
+
+
+def tmdb_find_poster(tconst, api_key):
+    """用 TMDB /find 按 IMDb 編號攞官方海報 poster_path。
+
+    回傳 path 字串、None（TMDB 冇呢部片或冇海報），失敗拋出例外。
+    """
+    url = ("https://api.themoviedb.org/3/find/" + urllib.parse.quote(tconst)
+           + "?external_source=imdb_id&api_key=" + urllib.parse.quote(api_key))
+    backoff = 2.0
+    for attempt in range(5):
+        _tmdb_wait_slot()
+        request = urllib.request.Request(
+            url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            results = data.get("movie_results") or []
+            if not results:
+                return None
+            return results[0].get("poster_path") or None
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt < 4:
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                wait = float(retry_after) if retry_after and retry_after.isdigit() else backoff
+                time.sleep(min(wait, 60))
+                backoff *= 2
+                continue
+            if exc.code in (500, 502, 503, 504) and attempt < 3:
+                time.sleep(backoff)
+                backoff *= 2
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt < 3:
+                time.sleep(backoff)
+                backoff *= 2
+                continue
+            raise
+
+
+def fill_tmdb_posters(movies, added_ids, current_size):
+    """用 TMDB 官方 API 幫未有海報嘅片補官方海報（只存 path）。
+
+    新片優先，其餘按評分人數由高至低；加到 movies.json 接近
+    POSTER_SIZE_CAP 就停。冇 TMDB_API_KEY 就跳過。海報係 best-effort：
+    TMDB 出錯只會停低海報步驟，唔會令成個更新失敗。
+    回傳新增海報數量。
+    """
+    api_key = os.environ.get("TMDB_API_KEY", "").strip()
+    if not api_key:
+        print("冇 TMDB_API_KEY，跳過海報步驟。")
+        return 0
+    budget = POSTER_SIZE_CAP - current_size
+    if budget <= 0:
+        print(f"movies.json 已達海報大小上限（{current_size:,} 字節），跳過海報步驟。")
+        return 0
+    targets = [m for m in movies if m.get("tconst") and not m.get("poster")]
+    targets.sort(key=lambda m: (m["id"] not in added_ids, -(m.get("votes") or 0)))
+    targets = targets[:TMDB_QUERY_CAP]
+    if not targets:
+        return 0
+    print(f"用 TMDB 官方 API 補海報：查 {len(targets):,} 部（新片優先，其餘按評分人數），"
+          f"大小預算 {budget:,} 字節")
+
+    results = {}
+    errors = 0
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        futures = {pool.submit(tmdb_find_poster, m["tconst"], api_key): m
+                   for m in targets}
+        for future, movie in futures.items():
+            try:
+                results[movie["tconst"]] = future.result()
+            except Exception as exc:  # noqa: BLE001
+                errors += 1
+                if errors <= 3:
+                    print(f"TMDB 查詢錯誤 {movie['tconst']}：{exc}")
+    if errors:
+        print(f"TMDB 查詢失敗 {errors} 部，下次更新再試。")
+
+    added_posters = 0
+    no_poster = 0
+    for movie in targets:  # 按優先次序寫入，填滿預算就停
+        path = results.get(movie["tconst"])
+        if not path:
+            if movie["tconst"] in results:
+                no_poster += 1
+            continue
+        cost = len((',"poster":"' + path + '"').encode("utf-8"))
+        if cost > budget:
+            break
+        movie["poster"] = path
+        budget -= cost
+        added_posters += 1
+    print(f"新增官方海報 {added_posters:,} 張（TMDB 冇海報 {no_poster:,} 部）")
+    return added_posters
 
 
 def main():
@@ -463,6 +572,13 @@ def main():
         fail("id 唔連續")
     payload = json.dumps(movies, ensure_ascii=False, separators=(",", ":"))
     size = len(payload.encode("utf-8"))
+
+    # 補 TMDB 官方海報（有 TMDB_API_KEY 先做；只存 path，唔超過大小上限）
+    posters_added = fill_tmdb_posters(
+        movies, {m["id"] for m in added}, size)
+    if posters_added:
+        payload = json.dumps(movies, ensure_ascii=False, separators=(",", ":"))
+        size = len(payload.encode("utf-8"))
     if size > MAX_SIZE:
         fail(f"movies.json 會超過 26 MB（{size:,} 字節）")
     try:
@@ -475,6 +591,7 @@ def main():
     if dur_estimated:
         print(f"其中 {dur_estimated} 部片長係中性估值（100 分鐘，來源冇片長資料）")
     print(f"評分更新 {rating_changed} 部")
+    print(f"新增官方海報 {posters_added} 張")
     print(f"總數 {old_total:,} → {new_total:,} 部，movies.json {size:,} 字節")
     print(f"ADDED_COUNT={len(added)}")
     github_output = os.environ.get("GITHUB_OUTPUT")
@@ -483,8 +600,8 @@ def main():
             fh.write(f"added_count={len(added)}\n")
             fh.write(f"new_total={new_total}\n")
 
-    if not added and not rating_changed:
-        print("冇新片又冇評分變化，唔改檔案。")
+    if not added and not rating_changed and not posters_added:
+        print("冇新片、冇評分變化又冇新海報，唔改檔案。")
         return
 
     # 更新 index.html／README.md 總片數（只換舊總數嘅寫法，唔改其他內容，

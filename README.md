@@ -1,4 +1,4 @@
-# 找片推薦工具 — IMDb＋TMDB＋豆瓣＋Wikidata 57,483 部版本
+# 找片推薦工具 — IMDb＋TMDB＋豆瓣＋Wikidata 57,484 部版本
 
 規則配對（數據分析），**不是即時 AI 分析**。用法同原版：揀心情、時間、輕鬆↔燒腦程度、同行者、類別，工具用固定計分規則喺片庫入面配對 3 部。新增：地區篩選（中國／台灣／香港／日本／韓國／法國／德國／意大利／西班牙／英國／美國／澳洲／星加坡等 53 個地區＋其他地區）、語言篩選（國語／廣東話／日文／韓文／英文／法文／德文／意大利文／西班牙文等 35 種語言＋其他語言）、「只看同性題材」開關同「只看 Cult 片」開關，呢幾個係硬篩選，會直接收窄配對範圍，唔係只影響瀏覽清單。地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到。地區、語言名稱一律用香港本地用法，見「香港本地用法」。頁底說明只有兩句，詳細數據來源、標籤規則等全部喺呢份 README，見下面各節。
 
@@ -7,7 +7,7 @@
 | 檔案 | 大小 | 說明 |
 | --- | --- | --- |
 | `index.html` | 約 65 KB | 工具網頁，經 `fetch('movies.json')` 載入片庫 |
-| `movies.json` | 約 23.5 MB（23,465,257 字節，緊湊 JSON，已精簡欄位） | 57,483 部電影資料 |
+| `movies.json` | 約 23.2 MB（23,207,837 字節，緊湊 JSON，已精簡欄位） | 57,484 部電影資料 |
 | `README.md` | — | 本文件 |
 | `update_movies.py` | — | 每月自動更新 script，放 repo 根目錄 |
 | `update-movies.yml` | — | GitHub Actions workflow，放 `.github/workflows/update-movies.yml` |
@@ -43,7 +43,7 @@
 ### 冇用到嘅來源（同原因）
 
 - **豆瓣 live 網站**：無官方開放 API，直接大量爬取會被反爬蟲阻擋，而且不穩定；今次只用上面兩個已公開嘅豆瓣數據集，冇爬豆瓣 live 網站。
-- **TMDB API**：需要 API key，手頭上冇；改用上面嘅 TMDB 公開數據集（Hugging Face）。
+- **TMDB API**：用戶已申請 API key 並於 2026-12-11 連接，官方海報用 TMDB 官方 API 按 IMDb 編號逐部攞 `poster_path`（見下面「官方海報」）。其他電影資料仍然用上面嘅 TMDB 公開數據集（Hugging Face）。
 - **香港電影資料庫 HKMDB**（hkmdb.com）：網站列出約 23,582 部電影，但**無批量下載／開放數據匯出**，只可以逐部查閱，唔適合批量導入；只作背景參考。
 - **台灣電影網／台灣國家電影及視聽文化中心（TFAI）／金馬影展片單**：同樣係可搜尋嘅資料庫／片單，**無批量下載**，唔適合批量導入；只作背景參考。
 - **NamuWiki Queer Movies Asia 清單**：嘗試下載時被 Cloudflare 阻擋（只返嚟 5.1 KB 錯誤頁），**冇用到**；亞洲同性題材主要靠維基百科清單同豆瓣「同性」類別。
@@ -562,9 +562,13 @@ python3 -m http.server 8000
 
 詳情頁譯名改用短標籤緊湊顯示，例如「中譯：xx　港譯：xx　台譯：xx　英譯：xx」，只顯示有嘅；本地譯名排先；香港電影仍然只顯示港譯同英譯。
 
-### 海報修復（驗證＋Wikidata 補充）
+### 官方海報（只用 TMDB／維基百科 infobox）
 
-逐個 HEAD 驗證原有 2,874 個 poster 網址：**1,961 個死鏈**（全部係 TMDB 2017 年舊數據集路徑，`image.tmdb.org` 2,139 個入面得 178 個仲有效；維基百科 735 個全部有效），死鏈已刪走 `poster` 欄位。之後用 Wikidata SPARQL 按 IMDb 編號（`wdt:P345`）分批查 P18（image），對象係冇有效海報嘅片、按評分人數由高至低，跳過純 logo／wordmark／SVG 圖片，網址用 Commons `Special:FilePath` 加 `?width=342`，逐個 HEAD 驗證 200 先寫入（2,123 個候選入面 2,122 個有效）。加上新增港產片《寒戰1994》1 張，**有效海報共 3,036 部**：TMDB 178、維基百科 735（upload.wikimedia.org 726＋thumb.wikimedia.org 9）、Wikidata／Commons 2,123。所有海報 `<img>` 有 `onerror` 後備，載入失敗會隱藏圖片露出漸變色塊，唔會出現爛圖圖示。注意 Wikidata P18 唔一定係正式海報，有啲係劇照或相關圖片。
+海報只接受官方戲院海報，唔用劇照、演員相、首映相、展覽相或其他相關圖片頂替。逐個 HEAD 驗證原有 2,874 個 poster 網址時，發現 **1,961 個死鏈**（全部係 TMDB 2017 年舊數據集路徑，`image.tmdb.org` 2,139 個入面得 178 個仲有效），死鏈已刪走。其後曾用 Wikidata P18／Commons 圖片補充，但嗰啲圖片多數唔係官方海報（例如《功夫》變成周星馳照片、《阿甘正傳》變成蠟像館長椅），現已全部刪走：Wikidata／Commons `Special:FilePath` 2,123 張，另刪 2 張 Commons thumb 相片同 1 張康城影展海報，共刪 **2,126 張**。當時保留 **910 張官方海報**：TMDB 178 張、維基百科 infobox 732 張（upload.wikimedia.org 726 張＋thumb.wikimedia.org 6 張）。
+
+其後用戶申請咗 TMDB 官方 API key，2026-12-11 用 TMDB 官方 API（`/3/find/{imdb_id}`）按 IMDb 編號逐部補官方海報：對象係有 `tconst` 而冇海報嘅 55,119 部，按評分人數由高至低查，查咗 38,000 部，37,379 部有官方海報、621 部 TMDB 冇海報或搵唔到（留空，唔用其他圖片頂替）。受 `movies.json` 大小上限 24,850,000 字節（GitHub 網頁上傳限 25 MB，留餘地）所限，寫入 **37,345 張**新海報，加到評分人數 16 票嘅電影為止；其餘 17,119 部未查（多數係低票數片），加埋冇 IMDb 編號嘅 1,455 部同 TMDB 冇海報嘅 621 部，全庫仲有 19,229 部冇海報，照舊顯示漸變色塊。新海報嘅 `poster` 欄位只存 TMDB path（例如 `/exbyTbrvRUDKN2mcNEuVor4VFQW.jpg`），唔存完整網址慳空間，網頁顯示時自動加 `https://image.tmdb.org/t/p/w342` 前綴；舊有完整網址（TMDB／維基百科）照舊。**而家全庫共有 38,255 張官方海報**（910 張舊有完整網址＋37,345 張 TMDB API path）。所有海報 `<img>` 保留 `onerror` 後備，載入失敗會隱藏圖片露出色塊，唔會出現爛圖圖示。
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ### 合拍片標題規則
 
@@ -607,19 +611,21 @@ python3 -m http.server 8000
 
 類型「運動」（683 部，嚟自 IMDb Sport，係體育運動）改名做「體育」：數據 `genres`、事實式簡介、網頁類型清單、`update_movies.py` 類型對應一併改。
 
-加入香港社會運動紀錄片 7 部（id 57477–57483，genres 含紀錄、region 香港、lang 廣東話、中文繁體、事實式簡介）：《黃之鋒：熱血青年 vs 超級強權》（2017，79 分鐘）、《地厚天高》（2017，97 分鐘）、《傘上：遍地開花》（2018，120 分鐘，英文名 Umbrella Diaries: The First Umbrella）、《亂世備忘》（2016，129 分鐘，英文名 Yellowing；注意唔係 2019 年嗰部）、《夜香・鴛鴦・深水埗》（2019，78 分鐘，英文名 Memories to Choke On, Drinks to Wash Them Down，同《亂世備忘》係兩部唔同嘅戲，兩個都加）、《幸彤在監獄》（2023，102 分鐘，英文名 She's in Jail）、《不割席》（2020，35 分鐘紀錄短片，英文名 Do Not Split）。《甴曱》（2020）喺維基百科、Wikidata、豆瓣公開數據集都核實唔到有呢部戲，冇加，唔估數據。已喺庫嘅《理大圍城》《佔領立法會》《給十九歲的我》《憂鬱之島》標籤正確；《花果飄零》補返紀錄類型；《時代革命》（Revolution of Our Times）語言由未知改返廣東話，`t_hk` 時代革命保留；《十年》係劇情片，類型不變。
+加入香港社會運動紀錄片 8 部（id 57477–57484，genres 含紀錄、region 香港、lang 廣東話、中文繁體、事實式簡介）：《黃之鋒：熱血青年 vs 超級強權》（2017，79 分鐘）、《地厚天高》（2017，97 分鐘）、《傘上：遍地開花》（2018，120 分鐘，英文名 Umbrella Diaries: The First Umbrella）、《亂世備忘》（2016，129 分鐘，英文名 Yellowing；注意唔係 2019 年嗰部）、《夜香・鴛鴦・深水埗》（2019，78 分鐘，英文名 Memories to Choke On, Drinks to Wash Them Down，同《亂世備忘》係兩部唔同嘅戲，兩個都加）、《幸彤在監獄》（2023，102 分鐘，英文名 She's in Jail）、《不割席》（2020，35 分鐘紀錄短片，英文名 Do Not Split）。《曱甴》（Cockroach，2020，93 分鐘，艾未未執導；用戶寫作「甴曱」）其後經 MUBI／導演官網核實：香港／德國、紀錄片，記錄 2019 年香港反修例運動，語言廣東話／英文，已補入 id 57484。已喺庫嘅《理大圍城》《佔領立法會》《給十九歲的我》《憂鬱之島》標籤正確；《花果飄零》補返紀錄類型；《時代革命》（Revolution of Our Times）語言由未知改返廣東話，`t_hk` 時代革命保留；《十年》係劇情片，類型不變。
 
 ### 每月自動更新
 
 `update_movies.py` 放 repo 根目錄（同 `movies.json`、`index.html`、`README.md` 同層），`update-movies.yml` 放 `.github/workflows/update-movies.yml`。排程每月 1 號 UTC 00:00（香港時間朝早 08:00），亦可喺 Actions 頁面手動觸發，或者用 cron-job.org 經 `workflow_dispatch` API 觸發（同美股簡報一樣，GitHub 顯示為手動觸發）。Workflow 用 `permissions: contents: write` 同 GITHUB_TOKEN commit 返 repo，唔使 PAT；有改動先 commit，commit message 講明新增數量同新總數。
 
-Script 做三件事：用 Wikidata SPARQL 搵 2020 年後香港電影補入片庫（欄位推導同上面「補近年香港電影」一致，心情用新規則，中文用 OpenCC s2hk 轉繁體，海報 P18 驗證 200 先寫）；下載 IMDb `title.ratings` 更新 IMDb 來源評分（TMDB／豆瓣評分保留原來源，唔覆蓋）；更新 `index.html` 同 README 總片數。安全機制：任何外部來源攞唔到、驗證失敗（總數減少、id 唔連續、JSON 無效）或者 `movies.json` 超過 26 MB，就唔寫任何檔案、非零退出，唔會寫壞檔案；冇新片又冇評分變化就唔改檔案。本地測試（副本目錄）：第一次新增 0 部（片庫已補齊）、評分更新 18,005 部；第二次新增 0 部、評分更新 0 部、檔案不變（冪等）。
+Script 做四件事：用 Wikidata SPARQL 搵 2020 年後香港電影補入片庫（欄位推導同上面「補近年香港電影」一致，心情用新規則，中文用 OpenCC s2hk 轉繁體）；下載 IMDb `title.ratings` 更新 IMDb 來源評分（TMDB／豆瓣評分保留原來源，唔覆蓋）；用 TMDB 官方 API 幫新片同未有海報嘅片補官方海報（見下）；更新 `index.html` 同 README 總片數。海報只接受官方戲院海報（TMDB／維基百科 infobox），每月更新**唔准用 Wikidata P18／Commons 圖片做海報**，新片冇官方海報就留空顯示漸變色塊。安全機制：任何外部來源攞唔到、驗證失敗（總數減少、id 唔連續、JSON 無效）或者 `movies.json` 超過 26 MB，就唔寫任何檔案、非零退出，唔會寫壞檔案；冇新片、冇評分變化又冇新海報就唔改檔案。本地測試（副本目錄）：第一次新增 0 部（片庫已補齊）、評分更新 18,005 部；第二次新增 0 部、評分更新 0 部、檔案不變（冪等）。
+
+補官方海報需要 TMDB API key：去 GitHub repo 嘅 **Settings → Secrets and variables → Actions**，撳 **New repository secret**，名填 `TMDB_API_KEY`，值填你自己嘅 TMDB API key，儲存。Workflow 會將佢傳入 script；script 用 TMDB 官方 API 按 IMDb 編號查新片同未有海報嘅片（新片優先，其餘按評分人數由高至低，每次最多查 4,000 部），只存 poster path，而且唔會令 `movies.json` 超過 24,850,000 字節。冇設定呢個 secret 都行到，只係跳過海報步驟，其他更新照常。
 
 ### 最終總數（2026-12-11 晚間修訂後）
 
-- **57,483 部**，`movies.json` 23,465,257 字節（少於 25,000,000）。
+- **57,484 部**，`movies.json` 24,849,960 字節（少於 25,000,000，貼近上限 24,850,000）。
 - 按來源：`curated` 38、`imdb` 28,051、`tmdb` 20,771、`douban` 8,513、`wikidata` 110。
 - 譯名：`t_cn` 9,198、`t_hk` 5,782、`t_tw` 18,856、`t_en` 1,677。
-- 有效海報 3,036 部（TMDB 178、維基百科 735、Wikidata／Commons 2,123）。
+- 官方海報 38,255 部（舊有完整網址 910 張：TMDB 178、維基百科 infobox 732；TMDB 官方 API 新補 path 37,345 張，加到評分人數 16 票為止）；Wikidata／Commons 非官方圖片已全部刪走，TMDB 冇海報嘅 621 部留空。
 - Cult 287 部、同性題材 391 部（新增港產片入面 3 部按 Wikidata 類型標籤）。
 - 香港片共 2,757 部，2020 年後 223 部（2020 年 30、2021 年 35、2022 年 31、2023 年 42、2024 年 38、2025 年 36、2026 年 11）。
