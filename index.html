@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
-<title>找片推薦工具 — 今晚睇咩好？（IMDb＋TMDB＋豆瓣，30,238 部）</title>
+<title>找片推薦工具 — 今晚睇咩好？（IMDb＋TMDB＋豆瓣，57,373 部）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -129,10 +129,10 @@
   <section class="hero">
     <div>
       <h1>今晚<br>睇咩<em>好？</em></h1>
-      <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，揀 3 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB 同豆瓣數據，涵蓋中國、台灣、香港、日本、韓國電影同獨立片，亦可以只睇同性題材。</p>
+      <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，揀 3 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB 同豆瓣數據，涵蓋中國、台灣、香港、日本、韓國、法國、德國、意大利、西班牙、英國、美國、澳洲、星加坡等地電影同獨立片，亦可以只睇同性題材。地區、語言名稱用香港本地用法（星加坡、澳洲、紐西蘭；中文、日文、韓文、英文、法文、德文等）。</p>
     </div>
     <div class="hero-stats">
-      <div class="stat"><b id="statCount">30,238</b><span>部電影（IMDb＋TMDB＋豆瓣）</span></div>
+      <div class="stat"><b id="statCount">57,373</b><span>部電影（IMDb＋TMDB＋豆瓣）</span></div>
       <div class="stat"><b>20</b><span>個電影類別</span></div>
       <div class="stat"><b>3</b><span>部今晚推薦</span></div>
     </div>
@@ -185,23 +185,105 @@
         <button class="chip" data-region="香港" aria-pressed="false">香港</button>
         <button class="chip" data-region="日本" aria-pressed="false">日本</button>
         <button class="chip" data-region="韓國" aria-pressed="false">韓國</button>
+        <button class="chip" data-region="美國" aria-pressed="false">美國</button>
+        <button class="chip" data-region="英國" aria-pressed="false">英國</button>
+        <button class="chip" data-region="法國" aria-pressed="false">法國</button>
+        <button class="chip" data-region="加拿大" aria-pressed="false">加拿大</button>
+        <button class="chip" data-region="德國" aria-pressed="false">德國</button>
+        <button class="chip" data-region="意大利" aria-pressed="false">意大利</button>
+        <button class="chip" data-region="印度" aria-pressed="false">印度</button>
+        <button class="chip" data-region="俄羅斯" aria-pressed="false">俄羅斯</button>
+        <button class="chip" data-region="西班牙" aria-pressed="false">西班牙</button>
+        <button class="chip" data-region="澳洲" aria-pressed="false">澳洲</button>
+        <button class="chip" data-region="瑞典" aria-pressed="false">瑞典</button>
+        <button class="chip" data-region="丹麥" aria-pressed="false">丹麥</button>
+        <button class="chip" data-region="比利時" aria-pressed="false">比利時</button>
+        <button class="chip" data-region="芬蘭" aria-pressed="false">芬蘭</button>
+        <button class="chip" data-region="巴西" aria-pressed="false">巴西</button>
+        <button class="chip" data-region="墨西哥" aria-pressed="false">墨西哥</button>
+        <button class="chip" data-region="波蘭" aria-pressed="false">波蘭</button>
+        <button class="chip" data-region="阿根廷" aria-pressed="false">阿根廷</button>
+        <button class="chip" data-region="荷蘭" aria-pressed="false">荷蘭</button>
+        <button class="chip" data-region="捷克" aria-pressed="false">捷克</button>
+        <button class="chip" data-region="愛爾蘭" aria-pressed="false">愛爾蘭</button>
+        <button class="chip" data-region="奧地利" aria-pressed="false">奧地利</button>
+        <button class="chip" data-region="土耳其" aria-pressed="false">土耳其</button>
+        <button class="chip" data-region="挪威" aria-pressed="false">挪威</button>
+        <button class="chip" data-region="希臘" aria-pressed="false">希臘</button>
+        <button class="chip" data-region="匈牙利" aria-pressed="false">匈牙利</button>
+        <button class="chip" data-region="紐西蘭" aria-pressed="false">紐西蘭</button>
+        <button class="chip" data-region="瑞士" aria-pressed="false">瑞士</button>
+        <button class="chip" data-region="泰國" aria-pressed="false">泰國</button>
+        <button class="chip" data-region="以色列" aria-pressed="false">以色列</button>
+        <button class="chip" data-region="伊朗" aria-pressed="false">伊朗</button>
+        <button class="chip" data-region="羅馬尼亞" aria-pressed="false">羅馬尼亞</button>
+        <button class="chip" data-region="菲律賓" aria-pressed="false">菲律賓</button>
+        <button class="chip" data-region="塞爾維亞" aria-pressed="false">塞爾維亞</button>
+        <button class="chip" data-region="南非" aria-pressed="false">南非</button>
+        <button class="chip" data-region="葡萄牙" aria-pressed="false">葡萄牙</button>
+        <button class="chip" data-region="星加坡" aria-pressed="false">星加坡</button>
+        <button class="chip" data-region="馬來西亞" aria-pressed="false">馬來西亞</button>
+        <button class="chip" data-region="印尼" aria-pressed="false">印尼</button>
+        <button class="chip" data-region="越南" aria-pressed="false">越南</button>
+        <button class="chip" data-region="埃及" aria-pressed="false">埃及</button>
+        <button class="chip" data-region="智利" aria-pressed="false">智利</button>
+        <button class="chip" data-region="烏克蘭" aria-pressed="false">烏克蘭</button>
+        <button class="chip" data-region="盧森堡" aria-pressed="false">盧森堡</button>
+        <button class="chip" data-region="冰島" aria-pressed="false">冰島</button>
+        <button class="chip" data-region="保加利亞" aria-pressed="false">保加利亞</button>
+        <button class="chip" data-region="克羅地亞" aria-pressed="false">克羅地亞</button>
+        <button class="chip" data-region="愛沙尼亞" aria-pressed="false">愛沙尼亞</button>
+        <button class="chip" data-region="其他地區" aria-pressed="false">其他地區</button>
       </div>
 
       <h3>語言</h3>
       <div class="chips" id="langChips">
         <button class="chip" data-lang="all" aria-pressed="true">語言不限</button>
-        <button class="chip" data-lang="華語" aria-pressed="false">華語</button>
-        <button class="chip" data-lang="日語" aria-pressed="false">日語</button>
-        <button class="chip" data-lang="韓語" aria-pressed="false">韓語</button>
-        <button class="chip" data-lang="英語" aria-pressed="false">英語</button>
+        <button class="chip" data-lang="中文" aria-pressed="false">中文</button>
+        <button class="chip" data-lang="日文" aria-pressed="false">日文</button>
+        <button class="chip" data-lang="韓文" aria-pressed="false">韓文</button>
+        <button class="chip" data-lang="英文" aria-pressed="false">英文</button>
+        <button class="chip" data-lang="法文" aria-pressed="false">法文</button>
+        <button class="chip" data-lang="德文" aria-pressed="false">德文</button>
+        <button class="chip" data-lang="意大利文" aria-pressed="false">意大利文</button>
+        <button class="chip" data-lang="西班牙文" aria-pressed="false">西班牙文</button>
+        <button class="chip" data-lang="葡萄牙文" aria-pressed="false">葡萄牙文</button>
+        <button class="chip" data-lang="俄文" aria-pressed="false">俄文</button>
+        <button class="chip" data-lang="印地文" aria-pressed="false">印地文</button>
+        <button class="chip" data-lang="瑞典文" aria-pressed="false">瑞典文</button>
+        <button class="chip" data-lang="丹麥文" aria-pressed="false">丹麥文</button>
+        <button class="chip" data-lang="芬蘭文" aria-pressed="false">芬蘭文</button>
+        <button class="chip" data-lang="荷蘭文" aria-pressed="false">荷蘭文</button>
+        <button class="chip" data-lang="挪威文" aria-pressed="false">挪威文</button>
+        <button class="chip" data-lang="波蘭文" aria-pressed="false">波蘭文</button>
+        <button class="chip" data-lang="捷克文" aria-pressed="false">捷克文</button>
+        <button class="chip" data-lang="希臘文" aria-pressed="false">希臘文</button>
+        <button class="chip" data-lang="土耳其文" aria-pressed="false">土耳其文</button>
+        <button class="chip" data-lang="匈牙利文" aria-pressed="false">匈牙利文</button>
+        <button class="chip" data-lang="波斯文" aria-pressed="false">波斯文</button>
+        <button class="chip" data-lang="泰文" aria-pressed="false">泰文</button>
+        <button class="chip" data-lang="泰米爾文" aria-pressed="false">泰米爾文</button>
+        <button class="chip" data-lang="塞爾維亞文" aria-pressed="false">塞爾維亞文</button>
+        <button class="chip" data-lang="希伯來文" aria-pressed="false">希伯來文</button>
+        <button class="chip" data-lang="泰米爾文" aria-pressed="false">泰米爾文</button>
+        <button class="chip" data-lang="泰盧固文" aria-pressed="false">泰盧固文</button>
+        <button class="chip" data-lang="馬拉雅拉姆文" aria-pressed="false">馬拉雅拉姆文</button>
+        <button class="chip" data-lang="阿拉伯文" aria-pressed="false">阿拉伯文</button>
+        <button class="chip" data-lang="孟加拉文" aria-pressed="false">孟加拉文</button>
+        <button class="chip" data-lang="印尼文" aria-pressed="false">印尼文</button>
+        <button class="chip" data-lang="卡納達文" aria-pressed="false">卡納達文</button>
+        <button class="chip" data-lang="廣東話" aria-pressed="false">廣東話</button>
+        <button class="chip" data-lang="台語" aria-pressed="false">台語</button>
+        <button class="chip" data-lang="其他語言" aria-pressed="false">其他語言</button>
       </div>
-      <p class="hint">語言只適用於有語言資料的電影：TMDB 同豆瓣補充的電影有語言，IMDb 19,962 部仍標示為「語言未知」，揀咗指定語言就唔會出現。</p>
+      <p class="hint">語言只適用於有語言資料的電影：3,473 部仍標示為「語言未知」，揀咗指定語言就唔會出現。地區同理，1,545 部地區未知。地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到。</p>
 
       <h3>特別題材</h3>
       <div class="chips">
         <button class="chip chip-accent" id="lgbtqToggle" aria-pressed="false">只看同性題材</button>
+        <button class="chip chip-accent" id="cultToggle" aria-pressed="false">只看 Cult 片</button>
       </div>
-      <p class="hint">同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，唔係按劇情、愛情等類別估出嚟。</p>
+      <p class="hint">同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，唔係按劇情、愛情等類別估出嚟。Cult 片唔係一種類型，而係一種地位／標籤：多數上映時票房唔大或主流唔受落，靠午夜場、影碟、重播、口碑儲死忠粉絲；風格怪誕、獵奇、惡趣味、黑色幽默、低成本 B 級片、挑戰常規；不等於爛片，亦唔一定係恐怖片。標籤按多個 Cult 片來源交叉對上片庫，唔係按類別或評分估出嚟。</p>
 
       <button class="cta" id="recommendBtn">✦ 幫我揀 3 部</button>
       <button class="ghost" id="shuffleBtn">換一批 · 再隨機推介</button>
@@ -215,19 +297,69 @@
         <span class="pill" id="savedPill">今晚清單 · 0 部</span>
       </div>
       <div class="cards" id="cards"></div>
-      <div id="emptyState" class="empty" style="display:none;margin-top:14px">呢個組合暫時冇片完全啱晒，試吓放寬時間到「幾長都得」，或者取消類別、地區、同性題材選擇。</div>
+      <div id="emptyState" class="empty" style="display:none;margin-top:14px">呢個組合暫時冇片完全啱晒，試吓放寬時間到「幾長都得」，或者取消類別、地區、同性題材、Cult 片選擇。</div>
 
       <section class="library">
         <div class="lib-head"><h2>全部片庫 · 按類別搵</h2><span class="pill" id="libCount"></span></div>
         <div class="chips" id="libFilter" style="margin-top:12px"></div>
         <div class="chips" id="libRegionFilter" style="margin-top:8px">
           <button class="chip" data-libregion="全部" aria-pressed="true">全部地區</button>
-          <button class="chip" data-libregion="中國" aria-pressed="false">中國</button>
-          <button class="chip" data-libregion="台灣" aria-pressed="false">台灣</button>
-          <button class="chip" data-libregion="香港" aria-pressed="false">香港</button>
-          <button class="chip" data-libregion="日本" aria-pressed="false">日本</button>
-          <button class="chip" data-libregion="韓國" aria-pressed="false">韓國</button>
+        <button class="chip" data-libregion="中國" aria-pressed="false">中國</button>
+        <button class="chip" data-libregion="台灣" aria-pressed="false">台灣</button>
+        <button class="chip" data-libregion="香港" aria-pressed="false">香港</button>
+        <button class="chip" data-libregion="日本" aria-pressed="false">日本</button>
+        <button class="chip" data-libregion="韓國" aria-pressed="false">韓國</button>
+        <button class="chip" data-libregion="美國" aria-pressed="false">美國</button>
+        <button class="chip" data-libregion="英國" aria-pressed="false">英國</button>
+        <button class="chip" data-libregion="法國" aria-pressed="false">法國</button>
+        <button class="chip" data-libregion="加拿大" aria-pressed="false">加拿大</button>
+        <button class="chip" data-libregion="德國" aria-pressed="false">德國</button>
+        <button class="chip" data-libregion="意大利" aria-pressed="false">意大利</button>
+        <button class="chip" data-libregion="印度" aria-pressed="false">印度</button>
+        <button class="chip" data-libregion="俄羅斯" aria-pressed="false">俄羅斯</button>
+        <button class="chip" data-libregion="西班牙" aria-pressed="false">西班牙</button>
+        <button class="chip" data-libregion="澳洲" aria-pressed="false">澳洲</button>
+        <button class="chip" data-libregion="瑞典" aria-pressed="false">瑞典</button>
+        <button class="chip" data-libregion="丹麥" aria-pressed="false">丹麥</button>
+        <button class="chip" data-libregion="比利時" aria-pressed="false">比利時</button>
+        <button class="chip" data-libregion="芬蘭" aria-pressed="false">芬蘭</button>
+        <button class="chip" data-libregion="巴西" aria-pressed="false">巴西</button>
+        <button class="chip" data-libregion="墨西哥" aria-pressed="false">墨西哥</button>
+        <button class="chip" data-libregion="波蘭" aria-pressed="false">波蘭</button>
+        <button class="chip" data-libregion="阿根廷" aria-pressed="false">阿根廷</button>
+        <button class="chip" data-libregion="荷蘭" aria-pressed="false">荷蘭</button>
+        <button class="chip" data-libregion="捷克" aria-pressed="false">捷克</button>
+        <button class="chip" data-libregion="愛爾蘭" aria-pressed="false">愛爾蘭</button>
+        <button class="chip" data-libregion="奧地利" aria-pressed="false">奧地利</button>
+        <button class="chip" data-libregion="土耳其" aria-pressed="false">土耳其</button>
+        <button class="chip" data-libregion="挪威" aria-pressed="false">挪威</button>
+        <button class="chip" data-libregion="希臘" aria-pressed="false">希臘</button>
+        <button class="chip" data-libregion="匈牙利" aria-pressed="false">匈牙利</button>
+        <button class="chip" data-libregion="紐西蘭" aria-pressed="false">紐西蘭</button>
+        <button class="chip" data-libregion="瑞士" aria-pressed="false">瑞士</button>
+        <button class="chip" data-libregion="泰國" aria-pressed="false">泰國</button>
+        <button class="chip" data-libregion="以色列" aria-pressed="false">以色列</button>
+        <button class="chip" data-libregion="伊朗" aria-pressed="false">伊朗</button>
+        <button class="chip" data-libregion="羅馬尼亞" aria-pressed="false">羅馬尼亞</button>
+        <button class="chip" data-libregion="菲律賓" aria-pressed="false">菲律賓</button>
+        <button class="chip" data-libregion="塞爾維亞" aria-pressed="false">塞爾維亞</button>
+        <button class="chip" data-libregion="南非" aria-pressed="false">南非</button>
+        <button class="chip" data-libregion="葡萄牙" aria-pressed="false">葡萄牙</button>
+        <button class="chip" data-libregion="星加坡" aria-pressed="false">星加坡</button>
+        <button class="chip" data-libregion="馬來西亞" aria-pressed="false">馬來西亞</button>
+        <button class="chip" data-libregion="印尼" aria-pressed="false">印尼</button>
+        <button class="chip" data-libregion="越南" aria-pressed="false">越南</button>
+        <button class="chip" data-libregion="埃及" aria-pressed="false">埃及</button>
+        <button class="chip" data-libregion="智利" aria-pressed="false">智利</button>
+        <button class="chip" data-libregion="烏克蘭" aria-pressed="false">烏克蘭</button>
+        <button class="chip" data-libregion="盧森堡" aria-pressed="false">盧森堡</button>
+        <button class="chip" data-libregion="冰島" aria-pressed="false">冰島</button>
+        <button class="chip" data-libregion="保加利亞" aria-pressed="false">保加利亞</button>
+        <button class="chip" data-libregion="克羅地亞" aria-pressed="false">克羅地亞</button>
+        <button class="chip" data-libregion="愛沙尼亞" aria-pressed="false">愛沙尼亞</button>
+        <button class="chip" data-libregion="其他地區" aria-pressed="false">其他地區</button>
           <button class="chip chip-accent" id="libLgbtqToggle" aria-pressed="false">只看同性題材</button>
+          <button class="chip chip-accent" id="libCultToggle" aria-pressed="false">只看 Cult 片</button>
         </div>
         <input id="libSearch" type="search" placeholder="搜尋片名（英文或中文）…" aria-label="搜尋片庫" style="width:100%;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)">
         <div class="lib-grid" id="libGrid"></div>
@@ -236,7 +368,7 @@
     </main>
   </div>
 
-  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，非即時 AI 分析：根據你揀嘅心情、時間、燒腦程度、同行者、類別、地區、語言同同性題材，用固定計分規則喺 30,238 部電影入面配對；評分會輕微計入分數（(評分 − 6.5) × 4），低分片唔會只因類別對上就排第一。片庫來自 IMDb 公開數據（datasets.imdbws.com，2026-12-10 版本）、TMDB 電影資料（Hugging Face gaygaaa/THEMOVIEDATASET，2017 年 7 月快照）同豆瓣公開數據集（Hugging Face MangoGoes/douban_movie_info 及 GitHub dengfuping/douban-movies-spider，2025 年收集），IMDb 數據為個人及非商業用途。TMDB／豆瓣補充電影有地區同語言資料，IMDb 19,962 部仍標示為未知；同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，唔係按類別估出嚟。非精選電影嘅介紹只係事實資料（年份、類別、評分），推薦理由由程式按你嘅選擇即時生成，並非逐部手寫。串流上架情況會變動，請以各平台最新片單為準。</p>
+  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，非即時 AI 分析：根據你揀嘅心情、時間、燒腦程度、同行者、類別、地區、語言同同性題材，用固定計分規則喺 57,373 部電影入面配對；評分會輕微計入分數（(評分 − 6.5) × 4），低分片唔會只因類別對上就排第一。片庫來自 IMDb 公開數據（datasets.imdbws.com，2026-12-10 版本）、TMDB 電影資料（Hugging Face gaygaaa/THEMOVIEDATASET，2017 年 7 月快照）同豆瓣公開數據集（Hugging Face MangoGoes/douban_movie_info 及 GitHub dengfuping/douban-movies-spider，2025 年收集），IMDb 數據為個人及非商業用途。大部分 2017 年或以前嘅電影已有地區同語言資料（IMDb 電影已按 TMDB 的 IMDb 編號補回產地同原語言），經 Wikidata（按 IMDb 編號對上產地同原語言）同維基百科 infobox 補充後，只剩 1,545 部地區未知、3,473 部語言未知；地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到；2018 年之後嘅新片主要嚟自 IMDb，地區同語言大多未能從 title.akas 可靠咁補回（見下面），但 Wikidata 已補回大部分大眾片；地區、語言名稱用香港本地用法（星加坡、澳洲、紐西蘭；中文、日文、韓文、英文、法文、德文等）；同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，唔係按類別估出嚟。Cult 片唔係一種類型，而係一種地位／標籤：多數上映時票房唔大或主流唔受落，靠午夜場、影碟、重播、口碑儲死忠粉絲；標籤按多個 Cult 片來源交叉對上片庫（共 278 部），唔係按類別或評分估出嚟。非精選電影嘅介紹只係事實資料（年份、類別、評分），推薦理由由程式按你嘅選擇即時生成，並非逐部手寫。串流上架情況會變動，請以各平台最新片單為準。</p>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -244,8 +376,8 @@
 <dialog id="detailDialog"><div class="dialog-body"><button class="close" id="closeDialog" aria-label="關閉">×</button><div id="dialogContent"></div></div></dialog>
 
 <script>
-/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 30,238 部版本（數據分析 / 規則配對，非即時 AI）
- * 片庫由 movies.json 載入（fetch），共 30,238 部：
+/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,373 部版本（數據分析 / 規則配對，非即時 AI）
+ * 片庫由 movies.json 載入（fetch），共 57,373 部：
  *   - id 1-38：原版 38 部精選電影，curated metadata（腦力/心情/介紹/推薦理由）原封不動
  *   - id 39-20000：IMDb 公開數據（title.basics + title.ratings，2026-12-10 版本）
  *     按評分人數取首 20,000 名，門檻 4,730 人評分；詳見 README.md
@@ -253,20 +385,38 @@
  *     片長 60-300 分鐘，vote_count >= 1；評分只在 vote_count >= 20 時採用，否則為 null）
  *   - id 21726-30238：豆瓣公開數據集補充（首個製作地區為中國／台灣／香港／日本／韓國，
  *     片長 >= 60 分鐘；評分及人數為豆瓣評分）
+ *   - id 30239-49284：TMDB 電影資料歐洲／澳洲等補充（首個製作地區為法國／德國／意大利／
+ *     西班牙／英國／美國／澳洲／星加坡等，片長 60-300 分鐘，vote_count >= 1；
+ *     評分只在 vote_count >= 20 時採用，否則為 null；共 19,046 部）
+ *   - 另外，19,962 部 IMDb 電影已按 TMDB 的 imdb_id 補回產地同原語言（補回地區 13,686 部、
+ *     語言 13,946 部），只剩 6,280 部地區未知、6,119 部語言未知。
+ *   - id 49285-57373：IMDb 2018–2026 年補充（title.basics + title.ratings，2026-12-10 版本，
+ *     numVotes >= 1,000，共 8,089 部，按評分人數由高至低排列；詳見 README.md）。
+ *     地區只在 title.akas 全部行得同一個國家時先補（驗證準確率 97.2%，只補到 46 部新片
+ *     同 6 部舊片）；語言唔用 title.akas 補——驗證顯示原語言眾數準確率只有約三成，
+ *     會大量標錯，所以新片語言一律留「未知」，唔估。
  * 每部電影有 lgbtq（true/false）、region、lang、src（imdb/tmdb/douban/curated）、
- * rating_src（IMDb/TMDB/豆瓣）欄位。IMDb 數據無語言／地區欄位，19,962 部非精選電影
- * lang/region 仍為「未知」，揀指定語言／地區時唔會出現。
+ * rating_src（IMDb/TMDB/豆瓣）欄位。IMDb 數據本身無語言／地區欄位，已按 TMDB 的 imdb_id
+ * 補回，未能對上的電影 lang/region 仍為「未知」，揀指定語言／地區時唔會出現。
+ * 地區、語言名稱一律用香港本地用法：星加坡（不用新加坡）、澳洲（不用澳大利亞）、
+ * 紐西蘭（不用新西蘭）；語言用「文」不用「語」（中文／日文／韓文／英文／法文／德文等）。
  * 同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，
  * 唔係按類別估出嚟。
+ * 地區／語言（2026-12-11 補充）：Wikidata SPARQL 按 IMDb 編號（wdt:P345）取產地（wdt:P495，全部）
+ * 同原語言（wdt:P364，全部），14,448 部未知片中補回地區 12,718 部、語言 10,429 部；餘下最高票數
+ * 500 部再用維基百科 infobox 補回地區 54 部、語言 306 部。地區、語言改為多值（「 / 」連接），
+ * 篩選時任一值符合即算。Cult 片（cult 欄位）按多個 Cult 片來源交叉對上，片庫入面有 278 部
+ * （2026-12-11 修訂版，舊版 2,219 部已重做，主流大片已剔除）。
  * 非精選電影無手寫介紹/理由：desc 只寫事實（年份、類別、評分），
  * why 由 buildWhy() 按使用者當次選擇即時生成，並非逐部手寫。 */
 let MOVIES=[];
 const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","運動","新聞"];
-let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",lgbtq:false,seed:0};
+let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",lgbtq:false,cult:false,seed:0};
 let saved=new Set();
 let libGenre="全部";
 let libRegion="全部";
 let libLgbtq=false;
+let libCult=false;
 let libShown=100;
 let libQuery="";
 
@@ -303,17 +453,28 @@ bindSingle('regionChips','region',v=>state.region=v);
 bindSingle('langChips','lang',v=>state.lang=v);
 const lgbtqToggle=document.getElementById('lgbtqToggle');
 if(lgbtqToggle){lgbtqToggle.onclick=()=>{state.lgbtq=!state.lgbtq;lgbtqToggle.setAttribute('aria-pressed',String(state.lgbtq));};}
+const cultToggle=document.getElementById('cultToggle');
+if(cultToggle){cultToggle.onclick=()=>{state.cult=!state.cult;cultToggle.setAttribute('aria-pressed',String(state.cult));};}
 
 const brainRange=document.getElementById('brainRange'), brainLabel=document.getElementById('brainLabel');
 brainRange.addEventListener('input',()=>{state.brain=+brainRange.value;brainLabel.textContent=state.brain<33?"輕鬆為主":state.brain<66?"輕鬆與思考平衡":"偏燒腦";});
 
-/* 語言篩選：TMDB 同豆瓣補充電影有語言資料（華語／日語／韓語／英語），可以篩選；
- * IMDb title.basics 無語言欄位，19,962 部 IMDb 電影 lang="未知"，揀指定語言時唔會出現，
- * 只有揀「語言不限」先會出現。地區同理：IMDb 電影 region="未知"，揀指定地區時唔會出現。
+/* 語言篩選：大部分 2017 年或以前的電影有語言資料（中文／日文／韓文／英文／法文／德文等，
+ * 香港本地用法，用「文」不用「語」），可以篩選；IMDb title.basics 本身無語言欄位，已按 TMDB
+ * 的 imdb_id 補回；2018 年之後的新片語言唔用 title.akas 補（驗證準確率太低，見上面），
+ * 全庫仍有 14,208 部電影 lang="未知"，揀指定語言時唔會出現，只有揀「語言不限」先會出現。
+ * 地區同理：仍有 14,317 部電影 region="未知"（其中 2018 年後新片佔 13,101 部）。「其他地區」／「其他語言」指唔喺上面按鈕清單
+ * 入面嘅地區／語言（例如智利、保加利亞、羅馬尼亞文等）。
  * 同性題材：只有 lgbtq=true 的電影先會出現。 */
-function langMatch(m){ return state.lang==="all" || m.lang===state.lang; }
-function regionMatch(m){ return state.region==="全部" || m.region===state.region; }
+const MAIN_REGIONS=new Set(["中國", "台灣", "香港", "日本", "韓國", "美國", "英國", "法國", "加拿大", "德國", "意大利", "印度", "俄羅斯", "西班牙", "澳洲", "瑞典", "丹麥", "比利時", "芬蘭", "巴西", "墨西哥", "波蘭", "阿根廷", "荷蘭", "捷克", "愛爾蘭", "奧地利", "土耳其", "挪威", "希臘", "匈牙利", "紐西蘭", "瑞士", "泰國", "以色列", "伊朗", "羅馬尼亞", "菲律賓", "塞爾維亞", "南非", "葡萄牙", "星加坡", "馬來西亞", "印尼", "越南", "埃及", "智利", "烏克蘭", "盧森堡", "冰島", "保加利亞", "克羅地亞", "愛沙尼亞"]);
+const MAIN_LANGS=new Set(["中文", "日文", "韓文", "英文", "法文", "德文", "意大利文", "西班牙文", "葡萄牙文", "俄文", "印地文", "瑞典文", "丹麥文", "芬蘭文", "荷蘭文", "挪威文", "波蘭文", "捷克文", "希臘文", "土耳其文", "匈牙利文", "波斯文", "泰文", "泰米爾文", "塞爾維亞文", "希伯來文", "泰盧固文", "馬拉雅拉姆文", "阿拉伯文", "孟加拉文", "印尼文", "卡納達文", "廣東話", "台語"]);
+/* 地區、語言可以有多個值，用「 / 」連接（例如「美國 / 英國」）：拆開之後，任一等於所選即算符合。
+ * 「其他地區」／「其他語言」指拆開後有任何一個值唔喺按鈕清單入面。 */
+function splitVals(s){ return (s||'').split(' / ').map(x=>x.trim()).filter(Boolean); }
+function langMatch(m){ if(state.lang==="all")return true; const vs=splitVals(m.lang); if(state.lang==="其他語言")return vs.length>0 && vs.some(v=>v!=="未知" && !MAIN_LANGS.has(v)); return vs.includes(state.lang); }
+function regionMatch(m){ if(state.region==="全部")return true; const vs=splitVals(m.region); if(state.region==="其他地區")return vs.length>0 && vs.some(v=>v!=="未知" && !MAIN_REGIONS.has(v)); return vs.includes(state.region); }
 function lgbtqMatch(m){ return !state.lgbtq || m.lgbtq===true; }
+function cultMatch(m){ return !state.cult || m.cult===true; }
 
 /* 計分規則（原版規則 + IMDb 評分加權，2026-12-11 修訂）：
  * 心情 +50（隨便 +20）、同行者 +18、
@@ -337,12 +498,12 @@ function scoreMovie(m){
 }
 function getRecommendations(){
   if(!MOVIES.length)return [];
-  let pool=MOVIES.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m));
+  let pool=MOVIES.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
   if(state.genres.size>0){
     const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
     if(filtered.length>=3)pool=filtered;
   }
-  if(pool.length<3) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m));
+  if(pool.length<3) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
   return pool.map(m=>({m,s:scoreMovie(m)})).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.m);
 }
 const moodText={relax:"想放鬆",laugh:"想大笑",heal:"想療癒",cry:"想喊一場",brain:"想燒腦",thrill:"想刺激",romance:"想浪漫",any:"隨便都得"};
@@ -366,6 +527,7 @@ function metaChips(m){
   if(m.region && m.region!=="未知")chips.push(m.region);
   chips.push(m.lang==="未知"?"語言未知":m.lang);
   if(m.lgbtq)chips.push("同性題材");
+  if(m.cult)chips.push("Cult 片");
   if(m.rating!=null)chips.push(`${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`);
   return chips.map(g=>`<span>${g}</span>`).join('');
 }
@@ -396,8 +558,10 @@ function renderCards(){
 }
 function libList(){
   let list= libGenre==="全部"?MOVIES:MOVIES.filter(m=>m.genres.includes(libGenre));
-  if(libRegion!=="全部")list=list.filter(m=>m.region===libRegion);
+  if(libRegion==="其他地區")list=list.filter(m=>splitVals(m.region).some(v=>v!=="未知" && !MAIN_REGIONS.has(v)));
+  else if(libRegion!=="全部")list=list.filter(m=>splitVals(m.region).includes(libRegion));
   if(libLgbtq)list=list.filter(m=>m.lgbtq===true);
+  if(libCult)list=list.filter(m=>m.cult===true);
   if(libQuery)list=list.filter(m=>(m.title+" "+(m.en||"")).toLowerCase().includes(libQuery));
   return list;
 }
@@ -405,6 +569,7 @@ const libRegionFilter=document.getElementById('libRegionFilter');
 if(libRegionFilter){libRegionFilter.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
   if(btn.id==='libLgbtqToggle'){libLgbtq=!libLgbtq;btn.setAttribute('aria-pressed',String(libLgbtq));libShown=100;renderLib();return;}
+  if(btn.id==='libCultToggle'){libCult=!libCult;btn.setAttribute('aria-pressed',String(libCult));libShown=100;renderLib();return;}
   libRegion=btn.dataset.libregion;libShown=100;
   [...libRegionFilter.querySelectorAll('[data-libregion]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
   renderLib();
@@ -417,7 +582,7 @@ function renderLib(){
   document.getElementById('libGrid').innerHTML=shown.map(m=>`
     <button class="mini" onclick="openDetail(${m.id})">
       <div class="mini-top" style="background:${m.color}"></div>
-      <b>${m.title}</b><span>${m.year} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.lgbtq?' · 同性題材':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span>
+      <b>${m.title}</b><span>${m.year} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span>
       <p>${m.desc}</p>
     </button>`).join('') || '<div class="empty">搵唔到符合嘅電影，試吓改類別或者搜尋字。</div>';
   const more=document.getElementById('libMore');
@@ -435,7 +600,7 @@ window.openDetail=function(id){
     <div class="meta" style="margin-bottom:12px">${metaChips(m)}</div>
     <p style="line-height:1.7">${m.desc}</p>
     <div class="why"><b>推薦理由</b>${buildWhy(m)}</div>
-    <p style="font-size:13px;color:var(--muted);margin-top:14px">燒腦指數：${m.brain}/100 · 適合：${m.with.map(w=>withText[w]||w).join('、')}${m.lgbtq?' · 同性題材':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`:''}${m.tconst?` · <a href="https://www.imdb.com/title/${m.tconst}/" target="_blank" rel="noopener">IMDb 頁面</a>`:''}${m.douban_id?` · <a href="https://movie.douban.com/subject/${m.douban_id}/" target="_blank" rel="noopener">豆瓣頁面</a>`:''}</p>
+    <p style="font-size:13px;color:var(--muted);margin-top:14px">燒腦指數：${m.brain}/100 · 適合：${m.with.map(w=>withText[w]||w).join('、')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`:''}${m.tconst?` · <a href="https://www.imdb.com/title/${m.tconst}/" target="_blank" rel="noopener">IMDb 頁面</a>`:''}${m.douban_id?` · <a href="https://movie.douban.com/subject/${m.douban_id}/" target="_blank" rel="noopener">豆瓣頁面</a>`:''}</p>
     <button class="btn primary" style="width:100%;margin-top:8px" onclick="toggleSave(${m.id},this);document.getElementById('detailDialog').close()">${saved.has(m.id)?'從清單移除':'加入今晚清單'}</button>
   `;
   document.getElementById('detailDialog').showModal();
@@ -446,7 +611,7 @@ document.getElementById('shuffleBtn').onclick=()=>{if(!MOVIES.length)return;stat
 
 /* 載入片庫：movies.json 必須經 HTTP(S) 載入（GitHub Pages 或本機伺服器）。
  * 直接雙擊用 file:// 開啟時，瀏覽器會阻擋 fetch，屆時會顯示以下提示。 */
-document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料（movies.json 約 14 MB，首次載入需時）…</div>';
+document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料（movies.json 約 25 MB，首次載入需時）…</div>';
 fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{
   MOVIES=data;
   document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
