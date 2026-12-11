@@ -368,7 +368,7 @@
     </main>
   </div>
 
-  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，非即時 AI 分析：根據你揀嘅心情、時間、燒腦程度、同行者、類別、地區、語言同同性題材，用固定計分規則喺 57,373 部電影入面配對；評分會輕微計入分數（(評分 − 6.5) × 4），低分片唔會只因類別對上就排第一。片庫來自 IMDb 公開數據（datasets.imdbws.com，2026-12-10 版本）、TMDB 電影資料（Hugging Face gaygaaa/THEMOVIEDATASET，2017 年 7 月快照）同豆瓣公開數據集（Hugging Face MangoGoes/douban_movie_info 及 GitHub dengfuping/douban-movies-spider，2025 年收集），IMDb 數據為個人及非商業用途。大部分 2017 年或以前嘅電影已有地區同語言資料（IMDb 電影已按 TMDB 的 IMDb 編號補回產地同原語言），經 Wikidata（按 IMDb 編號對上產地同原語言）同維基百科 infobox 補充後，只剩 1,545 部地區未知、3,473 部語言未知；地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到；2018 年之後嘅新片主要嚟自 IMDb，地區同語言大多未能從 title.akas 可靠咁補回（見下面），但 Wikidata 已補回大部分大眾片；地區、語言名稱用香港本地用法（星加坡、澳洲、紐西蘭；中文、日文、韓文、英文、法文、德文等）；同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，唔係按類別估出嚟。Cult 片唔係一種類型，而係一種地位／標籤：多數上映時票房唔大或主流唔受落，靠午夜場、影碟、重播、口碑儲死忠粉絲；標籤按多個 Cult 片來源交叉對上片庫（共 278 部），唔係按類別或評分估出嚟。非精選電影嘅介紹只係事實資料（年份、類別、評分），推薦理由由程式按你嘅選擇即時生成，並非逐部手寫。串流上架情況會變動，請以各平台最新片單為準。</p>
+  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，非即時 AI 分析：根據你揀嘅心情、時間、燒腦程度、同行者、類別、地區、語言同同性題材，用固定計分規則喺 57,373 部電影入面配對；評分會輕微計入分數（(評分 − 6.5) × 4），低分片唔會只因類別對上就排第一。片庫來自 IMDb 公開數據（datasets.imdbws.com，2026-12-10 版本）、TMDB 電影資料（Hugging Face gaygaaa/THEMOVIEDATASET，2017 年 7 月快照）同豆瓣公開數據集（Hugging Face MangoGoes/douban_movie_info 及 GitHub dengfuping/douban-movies-spider，2025 年收集），IMDb 數據為個人及非商業用途。大部分 2017 年或以前嘅電影已有地區同語言資料（IMDb 電影已按 TMDB 的 IMDb 編號補回產地同原語言），經 Wikidata（按 IMDb 編號對上產地同原語言）同維基百科 infobox 補充後，只剩 1,545 部地區未知、3,473 部語言未知；地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到；2018 年之後嘅新片主要嚟自 IMDb，地區同語言大多未能從 title.akas 可靠咁補回（見下面），但 Wikidata 已補回大部分大眾片；地區、語言名稱用香港本地用法（星加坡、澳洲、紐西蘭；中文、日文、韓文、英文、法文、德文等）；同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，唔係按類別估出嚟。Cult 片唔係一種類型，而係一種地位／標籤：多數上映時票房唔大或主流唔受落，靠午夜場、影碟、重播、口碑儲死忠粉絲；標籤按多個 Cult 片來源交叉對上片庫（共 287 部），唔係按類別或評分估出嚟。非精選電影嘅介紹只係事實資料（年份、類別、評分），推薦理由由程式按你嘅選擇即時生成，並非逐部手寫。串流上架情況會變動，請以各平台最新片單為準。</p>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -405,7 +405,7 @@
  * 地區／語言（2026-12-11 補充）：Wikidata SPARQL 按 IMDb 編號（wdt:P345）取產地（wdt:P495，全部）
  * 同原語言（wdt:P364，全部），14,448 部未知片中補回地區 12,718 部、語言 10,429 部；餘下最高票數
  * 500 部再用維基百科 infobox 補回地區 54 部、語言 306 部。地區、語言改為多值（「 / 」連接），
- * 篩選時任一值符合即算。Cult 片（cult 欄位）按多個 Cult 片來源交叉對上，片庫入面有 278 部
+ * 篩選時任一值符合即算。Cult 片（cult 欄位）按多個 Cult 片來源交叉對上，片庫入面有 287 部
  * （2026-12-11 修訂版，舊版 2,219 部已重做，主流大片已剔除）。
  * 非精選電影無手寫介紹/理由：desc 只寫事實（年份、類別、評分），
  * why 由 buildWhy() 按使用者當次選擇即時生成，並非逐部手寫。 */
@@ -611,7 +611,7 @@ document.getElementById('shuffleBtn').onclick=()=>{if(!MOVIES.length)return;stat
 
 /* 載入片庫：movies.json 必須經 HTTP(S) 載入（GitHub Pages 或本機伺服器）。
  * 直接雙擊用 file:// 開啟時，瀏覽器會阻擋 fetch，屆時會顯示以下提示。 */
-document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料（movies.json 約 25 MB，首次載入需時）…</div>';
+document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料（movies.json 約 22.7 MB，首次載入需時）…</div>';
 fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{
   MOVIES=data;
   document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
