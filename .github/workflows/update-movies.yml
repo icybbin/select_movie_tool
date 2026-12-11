@@ -30,6 +30,11 @@ jobs:
 
       - name: 更新片庫
         id: update
+        env:
+          # TMDB 官方 API key（補官方海報用）。去 repo Settings →
+          # Secrets and variables → Actions 新增 secret，名 TMDB_API_KEY。
+          # 冇呢個 secret 都行到，只係跳過海報步驟。
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: python update_movies.py
 
       - name: 有改動先 commit 同 push
@@ -43,3 +48,4 @@ jobs:
           git add movies.json index.html README.md
           git commit -m "每月自動更新片庫：新增 ${{ steps.update.outputs.added_count }} 部港產片，總數 ${{ steps.update.outputs.new_total }} 部"
           git push
+
