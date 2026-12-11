@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>找片推薦工具 — 今晚睇咩好？（IMDb＋TMDB＋豆瓣，30,238 部）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f4f4f2; --surface:#ffffff; --surface2:#eeeeea; --ink:#141414; --muted:#6b6b66; --line:#e2e2dc;
+    --accent:#e94e1b; --accent2:#111111; --gold:#ffb81c; --teal:#0e7c6b; --chip:#fff;
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#0f0f10; --surface:#1a1a1c; --surface2:#242426; --ink:#f5f3ef; --muted:#a3a3a0; --line:#2e2e30; --chip:#1e1e20; --accent:#ff5a2a; --accent2:#f5f3ef}
+  }
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.6}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 40px}
+  /* header */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:6px 0 18px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:52px;height:42px;background:var(--ink);color:var(--bg);display:grid;place-items:center;border-radius:10px;font-weight:900;letter-spacing:.04em;font-size:11px;flex-shrink:0}
+  .brand b{font-size:15px;letter-spacing:.06em}
+  .brand span{display:block;font-size:12px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+  .top-meta{font-size:13px;color:var(--muted);text-align:right}
+  .top-meta strong{color:var(--ink)}
+  /* hero */
+  .hero{padding:28px 0 8px;display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:end}
+  .hero h1{font-family:"Noto Serif TC",serif;font-size:clamp(36px,6vw,64px);line-height:.95;letter-spacing:-.02em;margin:0}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{color:var(--muted);font-size:16px;line-height:1.7;margin:14px 0 0;max-width:520px}
+  .hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;flex:1;min-width:110px}
+  .stat b{font-size:22px;display:block;line-height:1}
+  .stat span{font-size:12px;color:var(--muted);letter-spacing:.08em}
+  /* layout */
+  .layout{display:grid;grid-template-columns:360px 1fr;gap:20px;margin-top:22px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px}
+  .panel h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 6px;color:var(--muted)}
+  .panel h3{font-size:18px;margin:18px 0 10px;line-height:1.3}
+  .panel h3:first-of-type{margin-top:6px}
+  .hint{font-size:13px;color:var(--muted);margin:0 0 12px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:9px 13px;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;line-height:1;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+  .chip small{font-weight:400;color:var(--muted);font-size:12px}
+  .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chip[aria-pressed="true"] small{color:var(--bg);opacity:.7}
+  .chip-accent[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mood{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px;text-align:left;cursor:pointer;min-height:64px}
+  .mood b{display:block;font-size:15px;line-height:1.2}
+  .mood span{font-size:12px;color:var(--muted);line-height:1.3;display:block;margin-top:3px}
+  .mood[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .mood[aria-pressed="true"] span{color:var(--bg);opacity:.75}
+  .range-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+  input[type=range]{width:100%;accent-color:var(--accent);height:36px}
+  .cta{width:100%;margin-top:20px;background:var(--accent);color:#fff;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;letter-spacing:.04em}
+  .cta:active{transform:scale(.99)}
+  .ghost{width:100%;margin-top:8px;background:transparent;border:1px solid var(--line);border-radius:12px;padding:11px;font-weight:600;cursor:pointer;color:var(--ink)}
+  /* results */
+  .results-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+  .results-head h2{font-family:"Noto Serif TC",serif;font-size:28px;line-height:1;margin:0}
+  .results-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+  .pill{font-size:12px;letter-spacing:.08em;border:1px solid var(--line);background:var(--surface);padding:6px 10px;border-radius:999px;white-space:nowrap}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+  .poster{height:190px;position:relative;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;overflow:hidden}
+  .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.45))}
+  .poster-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start}
+  .rank{font-size:11px;letter-spacing:.14em;font-weight:800;background:#fff;color:#111;padding:6px 8px;border-radius:999px}
+  .score{background:rgba(0,0,0,.35);backdrop-filter:blur(6px);padding:6px 8px;border-radius:999px;font-size:12px;font-weight:700}
+  .poster-title{position:relative;z-index:1}
+  .poster-title b{font-family:"Noto Serif TC",serif;font-size:22px;line-height:1.05;display:block}
+  .poster-title span{font-size:12px;opacity:.85;letter-spacing:.06em;text-transform:uppercase}
+  .card-body{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .meta{display:flex;flex-wrap:wrap;gap:6px}
+  .meta span{font-size:12px;background:var(--surface2);padding:5px 7px;border-radius:999px}
+  .desc{font-size:14px;line-height:1.65;color:var(--ink);margin:0}
+  .why{background:#fff7e6;border:1px solid #ffe1a8;color:#5c3d00;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.6}
+  @media (prefers-color-scheme: dark){.why{background:#2a2110;border-color:#4a3812;color:#ffd98a}}
+  .why b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+  .card-foot{margin-top:auto;display:flex;gap:8px}
+  .btn{flex:1;border-radius:10px;padding:11px 10px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px}
+  .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .btn.saved{background:var(--teal);color:#fff;border-color:var(--teal)}
+  /* library */
+  .library{margin-top:28px}
+  .lib-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .lib-head h2{font-family:"Noto Serif TC",serif;font-size:26px;margin:0}
+  .lib-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  .mini{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left}
+  .mini:hover{border-color:var(--ink)}
+  .mini-top{height:6px;border-radius:999px;margin-bottom:12px}
+  .mini b{font-size:15px;line-height:1.3;display:block}
+  .mini span{font-size:12px;color:var(--muted)}
+  .mini p{font-size:13px;color:var(--muted);line-height:1.5;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .empty{border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted);background:var(--surface)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  dialog{border:none;border-radius:20px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--surface);color:var(--ink)}
+  dialog::backdrop{background:rgba(0,0,0,.55)}
+  .dialog-body{padding:22px}
+  .dialog-body h3{font-family:"Noto Serif TC",serif;font-size:24px;margin:0 0 6px;line-height:1.2}
+  .close{float:right;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:18px}
+  @media(max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .layout{grid-template-columns:1fr}
+    .cards{grid-template-columns:1fr}
+    .lib-grid{grid-template-columns:1fr 1fr}
+    .top-meta{display:none}
+  }
+  @media(max-width:520px){.lib-grid{grid-template-columns:1fr}.mood-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">MOVIE</div><div><b>找片推薦工具</b><span>Find a film tonight</span></div></div>
+    <div class="top-meta">唔使再碌半個鐘先揀到片<br><strong>揀心情 → 3 部即刻有</strong></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>今晚<br>睇咩<em>好？</em></h1>
+      <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，揀 3 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB 同豆瓣數據，涵蓋中國、台灣、香港、日本、韓國電影同獨立片，亦可以只睇同性題材。</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b id="statCount">30,238</b><span>部電影（IMDb＋TMDB＋豆瓣）</span></div>
+      <div class="stat"><b>20</b><span>個電影類別</span></div>
+      <div class="stat"><b>3</b><span>部今晚推薦</span></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- Controls -->
+    <aside class="panel" aria-label="篩選條件">
+      <h2>Step 01 — 你而家點？</h2>
+      <h3>今晚心情係點？</h3>
+      <div class="mood-grid" id="moodGrid">
+        <button class="mood" data-mood="relax" aria-pressed="true"><b>有啲攰，想放鬆</b><span>唔想用腦，舒服就好</span></button>
+        <button class="mood" data-mood="laugh" aria-pressed="false"><b>想大笑一場</b><span>喜劇、輕鬆、好氣氛</span></button>
+        <button class="mood" data-mood="heal" aria-pressed="false"><b>心情低落，想療癒</b><span>溫暖、被安慰嘅感覺</span></button>
+        <button class="mood" data-mood="cry" aria-pressed="false"><b>想喊一場</b><span>感動、釋放一下</span></button>
+        <button class="mood" data-mood="brain" aria-pressed="false"><b>想燒腦</b><span>懸疑、反轉、要諗</span></button>
+        <button class="mood" data-mood="thrill" aria-pressed="false"><b>想刺激一下</b><span>緊張、心跳加速</span></button>
+        <button class="mood" data-mood="romance" aria-pressed="false"><b>想浪漫一下</b><span>心動、曖昧、甜甜地</span></button>
+        <button class="mood" data-mood="any" aria-pressed="false"><b>隨便，俾我驚喜</b><span>你幫我決定啦</span></button>
+      </div>
+
+      <h3>你有幾多時間？</h3>
+      <div class="chips" id="timeChips">
+        <button class="chip" data-time="90" aria-pressed="false">90 分鐘內</button>
+        <button class="chip" data-time="120" aria-pressed="true">2 小時內</button>
+        <button class="chip" data-time="150" aria-pressed="false">2.5 小時內</button>
+        <button class="chip" data-time="999" aria-pressed="false">幾長都得</button>
+      </div>
+
+      <h3>輕鬆 ↔ 燒腦</h3>
+      <input type="range" id="brainRange" min="0" max="100" value="30" aria-label="輕鬆到燒腦程度">
+      <div class="range-row"><span>完全放空</span><span id="brainLabel">輕鬆為主</span><span>全程燒腦</span></div>
+
+      <h3>同邊個睇？</h3>
+      <div class="chips" id="withChips">
+        <button class="chip" data-with="solo" aria-pressed="true">自己一個</button>
+        <button class="chip" data-with="friends" aria-pressed="false">同朋友</button>
+        <button class="chip" data-with="partner" aria-pressed="false">同伴侶</button>
+        <button class="chip" data-with="family" aria-pressed="false">同家人</button>
+      </div>
+
+      <h3>想睇邊類？ <span style="font-weight:400;color:var(--muted);font-size:13px">可多選，唔揀 = 全部</span></h3>
+      <div class="chips" id="genreChips"></div>
+
+      <h3>地區</h3>
+      <div class="chips" id="regionChips">
+        <button class="chip" data-region="全部" aria-pressed="true">全部地區</button>
+        <button class="chip" data-region="中國" aria-pressed="false">中國</button>
+        <button class="chip" data-region="台灣" aria-pressed="false">台灣</button>
+        <button class="chip" data-region="香港" aria-pressed="false">香港</button>
+        <button class="chip" data-region="日本" aria-pressed="false">日本</button>
+        <button class="chip" data-region="韓國" aria-pressed="false">韓國</button>
+      </div>
+
+      <h3>語言</h3>
+      <div class="chips" id="langChips">
+        <button class="chip" data-lang="all" aria-pressed="true">語言不限</button>
+        <button class="chip" data-lang="華語" aria-pressed="false">華語</button>
+        <button class="chip" data-lang="日語" aria-pressed="false">日語</button>
+        <button class="chip" data-lang="韓語" aria-pressed="false">韓語</button>
+        <button class="chip" data-lang="英語" aria-pressed="false">英語</button>
+      </div>
+      <p class="hint">語言只適用於有語言資料的電影：TMDB 同豆瓣補充的電影有語言，IMDb 19,962 部仍標示為「語言未知」，揀咗指定語言就唔會出現。</p>
+
+      <h3>特別題材</h3>
+      <div class="chips">
+        <button class="chip chip-accent" id="lgbtqToggle" aria-pressed="false">只看同性題材</button>
+      </div>
+      <p class="hint">同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，唔係按劇情、愛情等類別估出嚟。</p>
+
+      <button class="cta" id="recommendBtn">✦ 幫我揀 3 部</button>
+      <button class="ghost" id="shuffleBtn">換一批 · 再隨機推介</button>
+      <p class="hint" style="margin-top:12px">小貼士：如果結果太少，試吓放寬時間或者唔揀類別。</p>
+    </aside>
+
+    <!-- Results -->
+    <main>
+      <div class="results-head">
+        <div><h2 id="resultTitle">為你揀嘅 3 部</h2><p id="resultSub">根據「想放鬆 + 2 小時內」為你配對</p></div>
+        <span class="pill" id="savedPill">今晚清單 · 0 部</span>
+      </div>
+      <div class="cards" id="cards"></div>
+      <div id="emptyState" class="empty" style="display:none;margin-top:14px">呢個組合暫時冇片完全啱晒，試吓放寬時間到「幾長都得」，或者取消類別、地區、同性題材選擇。</div>
+
+      <section class="library">
+        <div class="lib-head"><h2>全部片庫 · 按類別搵</h2><span class="pill" id="libCount"></span></div>
+        <div class="chips" id="libFilter" style="margin-top:12px"></div>
+        <div class="chips" id="libRegionFilter" style="margin-top:8px">
+          <button class="chip" data-libregion="全部" aria-pressed="true">全部地區</button>
+          <button class="chip" data-libregion="中國" aria-pressed="false">中國</button>
+          <button class="chip" data-libregion="台灣" aria-pressed="false">台灣</button>
+          <button class="chip" data-libregion="香港" aria-pressed="false">香港</button>
+          <button class="chip" data-libregion="日本" aria-pressed="false">日本</button>
+          <button class="chip" data-libregion="韓國" aria-pressed="false">韓國</button>
+          <button class="chip chip-accent" id="libLgbtqToggle" aria-pressed="false">只看同性題材</button>
+        </div>
+        <input id="libSearch" type="search" placeholder="搜尋片名（英文或中文）…" aria-label="搜尋片庫" style="width:100%;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)">
+        <div class="lib-grid" id="libGrid"></div>
+        <button class="ghost" id="libMore" style="margin-top:14px">載入更多</button>
+      </section>
+    </main>
+  </div>
+
+  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，非即時 AI 分析：根據你揀嘅心情、時間、燒腦程度、同行者、類別、地區、語言同同性題材，用固定計分規則喺 30,238 部電影入面配對；評分會輕微計入分數（(評分 − 6.5) × 4），低分片唔會只因類別對上就排第一。片庫來自 IMDb 公開數據（datasets.imdbws.com，2026-12-10 版本）、TMDB 電影資料（Hugging Face gaygaaa/THEMOVIEDATASET，2017 年 7 月快照）同豆瓣公開數據集（Hugging Face MangoGoes/douban_movie_info 及 GitHub dengfuping/douban-movies-spider，2025 年收集），IMDb 數據為個人及非商業用途。TMDB／豆瓣補充電影有地區同語言資料，IMDb 19,962 部仍標示為未知；同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，唔係按類別估出嚟。非精選電影嘅介紹只係事實資料（年份、類別、評分），推薦理由由程式按你嘅選擇即時生成，並非逐部手寫。串流上架情況會變動，請以各平台最新片單為準。</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<dialog id="detailDialog"><div class="dialog-body"><button class="close" id="closeDialog" aria-label="關閉">×</button><div id="dialogContent"></div></div></dialog>
+
+<script>
+/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 30,238 部版本（數據分析 / 規則配對，非即時 AI）
+ * 片庫由 movies.json 載入（fetch），共 30,238 部：
+ *   - id 1-38：原版 38 部精選電影，curated metadata（腦力/心情/介紹/推薦理由）原封不動
+ *   - id 39-20000：IMDb 公開數據（title.basics + title.ratings，2026-12-10 版本）
+ *     按評分人數取首 20,000 名，門檻 4,730 人評分；詳見 README.md
+ *   - id 20001-21725：TMDB 電影資料補充（亞洲電影，首個製作地區為中國／台灣／香港／日本／韓國，
+ *     片長 60-300 分鐘，vote_count >= 1；評分只在 vote_count >= 20 時採用，否則為 null）
+ *   - id 21726-30238：豆瓣公開數據集補充（首個製作地區為中國／台灣／香港／日本／韓國，
+ *     片長 >= 60 分鐘；評分及人數為豆瓣評分）
+ * 每部電影有 lgbtq（true/false）、region、lang、src（imdb/tmdb/douban/curated）、
+ * rating_src（IMDb/TMDB/豆瓣）欄位。IMDb 數據無語言／地區欄位，19,962 部非精選電影
+ * lang/region 仍為「未知」，揀指定語言／地區時唔會出現。
+ * 同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，
+ * 唔係按類別估出嚟。
+ * 非精選電影無手寫介紹/理由：desc 只寫事實（年份、類別、評分），
+ * why 由 buildWhy() 按使用者當次選擇即時生成，並非逐部手寫。 */
+let MOVIES=[];
+const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","運動","新聞"];
+let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",lgbtq:false,seed:0};
+let saved=new Set();
+let libGenre="全部";
+let libRegion="全部";
+let libLgbtq=false;
+let libShown=100;
+let libQuery="";
+
+const genreChips=document.getElementById('genreChips');
+GENRES.forEach(g=>{
+  const b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed','false');
+  b.onclick=()=>{ if(state.genres.has(g)){state.genres.delete(g);b.setAttribute('aria-pressed','false')}else{state.genres.add(g);b.setAttribute('aria-pressed','true')} };
+  genreChips.appendChild(b);
+});
+const libFilter=document.getElementById('libFilter');
+["全部",...GENRES].forEach(g=>{
+  const b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed',g==="全部"?'true':'false');
+  b.onclick=()=>{libGenre=g;libShown=100;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
+  libFilter.appendChild(b);
+});
+const libSearch=document.getElementById('libSearch');
+if(libSearch){libSearch.addEventListener('input',()=>{libQuery=libSearch.value.trim().toLowerCase();libShown=100;renderLib();});}
+const libMore=document.getElementById('libMore');
+if(libMore){libMore.onclick=()=>{libShown+=200;renderLib();};}
+
+function bindSingle(containerId,attr,cb){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  el.addEventListener('click',e=>{
+    const btn=e.target.closest('button');if(!btn)return;
+    [...el.querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed','false'));
+    btn.setAttribute('aria-pressed','true');cb(btn.dataset[attr]);
+  });
+}
+bindSingle('moodGrid','mood',v=>state.mood=v);
+bindSingle('timeChips','time',v=>state.time=+v);
+bindSingle('withChips','with',v=>state.with=v);
+bindSingle('regionChips','region',v=>state.region=v);
+bindSingle('langChips','lang',v=>state.lang=v);
+const lgbtqToggle=document.getElementById('lgbtqToggle');
+if(lgbtqToggle){lgbtqToggle.onclick=()=>{state.lgbtq=!state.lgbtq;lgbtqToggle.setAttribute('aria-pressed',String(state.lgbtq));};}
+
+const brainRange=document.getElementById('brainRange'), brainLabel=document.getElementById('brainLabel');
+brainRange.addEventListener('input',()=>{state.brain=+brainRange.value;brainLabel.textContent=state.brain<33?"輕鬆為主":state.brain<66?"輕鬆與思考平衡":"偏燒腦";});
+
+/* 語言篩選：TMDB 同豆瓣補充電影有語言資料（華語／日語／韓語／英語），可以篩選；
+ * IMDb title.basics 無語言欄位，19,962 部 IMDb 電影 lang="未知"，揀指定語言時唔會出現，
+ * 只有揀「語言不限」先會出現。地區同理：IMDb 電影 region="未知"，揀指定地區時唔會出現。
+ * 同性題材：只有 lgbtq=true 的電影先會出現。 */
+function langMatch(m){ return state.lang==="all" || m.lang===state.lang; }
+function regionMatch(m){ return state.region==="全部" || m.region===state.region; }
+function lgbtqMatch(m){ return !state.lgbtq || m.lgbtq===true; }
+
+/* 計分規則（原版規則 + IMDb 評分加權，2026-12-11 修訂）：
+ * 心情 +50（隨便 +20）、同行者 +18、
+ * 燒腦接近度 22 - |電影腦力 - 使用者腦力| × 0.22、類別命中每個 +16（無命中 -30）、
+ * 再加一個細小的種子隨機項，令「換一批」有少許變化。
+ * 新增：IMDb 評分加權 (rating - 6.5) × 4 —— 8.5 分加 8 分、6.5 分不加不減、
+ * 5 分扣 6 分、1.3 分扣 20.8 分。心情仍是主導，評分只作微調，
+ * 但足以令低分片不再只因類別對上就排第一（修訂前浪漫測試曾出現 1.3 分片排首位）。
+ * 沒有評分的精選電影（《小森林》《青之炎》）不加不減，維持原有分數。
+ * 驗證：2,304 種心情 × 燒腦 × 同行者 × 類別 × 種子組合測試，頭 3 名再無 5 分以下電影。 */
+function scoreMovie(m){
+  let s=0;
+  if(m.moods.includes(state.mood))s+=50;
+  if(state.mood==="any")s+=20;
+  if(m.with.includes(state.with))s+=18;
+  s+= 22 - Math.abs(m.brain-state.brain)*0.22;
+  if(state.genres.size===0)s+=8; else { const hit=m.genres.filter(g=>state.genres.has(g)).length; s+=hit*16; if(hit===0)s-=30; }
+  if(m.rating!=null)s+= (m.rating-6.5)*4;
+  s+= ((m.id*37 + state.seed*13)%17);
+  return s;
+}
+function getRecommendations(){
+  if(!MOVIES.length)return [];
+  let pool=MOVIES.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m));
+  if(state.genres.size>0){
+    const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
+    if(filtered.length>=3)pool=filtered;
+  }
+  if(pool.length<3) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m));
+  return pool.map(m=>({m,s:scoreMovie(m)})).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.m);
+}
+const moodText={relax:"想放鬆",laugh:"想大笑",heal:"想療癒",cry:"想喊一場",brain:"想燒腦",thrill:"想刺激",romance:"想浪漫",any:"隨便都得"};
+const timeText={90:"90 分鐘內",120:"2 小時內",150:"2.5 小時內",999:"幾長都得"};
+const withText={solo:"自己睇",friends:"同朋友",partner:"同伴侶",family:"同家人"};
+
+/* 推薦理由：精選電影用原版手寫 why；其餘電影按當次選擇即時生成，
+ * 只用已知的配對條件（心情、類別、燒腦指數、IMDb 評分、片長），不編造劇情。 */
+function buildWhy(m){
+  if(m.why)return m.why;
+  const parts=[];
+  if(state.mood!=="any")parts.push(`你揀咗「${moodText[state.mood]}」，呢部係${m.genres.join("、")}片`);
+  else parts.push(`呢部係${m.genres.join("、")}片`);
+  parts.push(`燒腦指數 ${m.brain}/100`);
+  if(m.rating!=null)parts.push(`${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`);
+  if(m.dur<=state.time)parts.push(`片長 ${m.dur} 分鐘，啱你揀嘅時間`);
+  return parts.join("；")+"。";
+}
+function metaChips(m){
+  const chips=[...m.genres];
+  if(m.region && m.region!=="未知")chips.push(m.region);
+  chips.push(m.lang==="未知"?"語言未知":m.lang);
+  if(m.lgbtq)chips.push("同性題材");
+  if(m.rating!=null)chips.push(`${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`);
+  return chips.map(g=>`<span>${g}</span>`).join('');
+}
+
+function renderCards(){
+  const recs=getRecommendations();
+  const cards=document.getElementById('cards');
+  document.getElementById('resultSub').textContent=`根據「${moodText[state.mood]} + ${timeText[state.time]} + ${state.brain<33?'輕鬆為主':state.brain<66?'平衡':'偏燒腦'}」為你配對`;
+  document.getElementById('emptyState').style.display=recs.length?'none':'block';
+  const labels=["今晚首選","第二選擇","驚喜之選"];
+  cards.innerHTML=recs.map((m,i)=>`
+    <article class="card">
+      <div class="poster" style="background:linear-gradient(135deg, ${m.color}, #111 130%)">
+        <div class="poster-top"><span class="rank">${labels[i]||'推薦'}</span><span class="score">${m.year} · ${m.dur} 分鐘</span></div>
+        <div class="poster-title">${(m.en && m.en!==m.title)?`<span>${m.en}</span>`:''}<b>${m.title}</b></div>
+      </div>
+      <div class="card-body">
+        <div class="meta">${metaChips(m)}</div>
+        <p class="desc">${m.desc}</p>
+        <div class="why"><b>點解啱你今晚</b>${buildWhy(m)}</div>
+        <div class="card-foot">
+          <button class="btn" onclick="openDetail(${m.id})">睇詳情</button>
+          <button class="btn ${saved.has(m.id)?'saved':'primary'}" onclick="toggleSave(${m.id},this)">${saved.has(m.id)?'✓ 已加入清單':'加入今晚清單'}</button>
+        </div>
+      </div>
+    </article>`).join('');
+  updateSavedPill();
+}
+function libList(){
+  let list= libGenre==="全部"?MOVIES:MOVIES.filter(m=>m.genres.includes(libGenre));
+  if(libRegion!=="全部")list=list.filter(m=>m.region===libRegion);
+  if(libLgbtq)list=list.filter(m=>m.lgbtq===true);
+  if(libQuery)list=list.filter(m=>(m.title+" "+(m.en||"")).toLowerCase().includes(libQuery));
+  return list;
+}
+const libRegionFilter=document.getElementById('libRegionFilter');
+if(libRegionFilter){libRegionFilter.addEventListener('click',e=>{
+  const btn=e.target.closest('button');if(!btn)return;
+  if(btn.id==='libLgbtqToggle'){libLgbtq=!libLgbtq;btn.setAttribute('aria-pressed',String(libLgbtq));libShown=100;renderLib();return;}
+  libRegion=btn.dataset.libregion;libShown=100;
+  [...libRegionFilter.querySelectorAll('[data-libregion]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
+  renderLib();
+});}
+function renderLib(){
+  const list=libList();
+  const shown=list.slice(0,libShown);
+  document.getElementById('libCount').textContent=`${list.length.toLocaleString("en-US")} 部（顯示 ${shown.length.toLocaleString("en-US")} 部）`;
+  document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
+  document.getElementById('libGrid').innerHTML=shown.map(m=>`
+    <button class="mini" onclick="openDetail(${m.id})">
+      <div class="mini-top" style="background:${m.color}"></div>
+      <b>${m.title}</b><span>${m.year} · ${m.dur} 分鐘 · ${m.genres.join(' / ')}${m.lgbtq?' · 同性題材':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)}`:''}</span>
+      <p>${m.desc}</p>
+    </button>`).join('') || '<div class="empty">搵唔到符合嘅電影，試吓改類別或者搜尋字。</div>';
+  const more=document.getElementById('libMore');
+  if(more)more.style.display=list.length>libShown?'block':'none';
+}
+function updateSavedPill(){document.getElementById('savedPill').textContent=`今晚清單 · ${saved.size} 部`;}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+window.toggleSave=function(id,btn){ if(saved.has(id)){saved.delete(id);showToast('已從今晚清單移除')}else{saved.add(id);showToast('已加入今晚清單，慢慢揀')} renderCards(); };
+window.openDetail=function(id){
+  const m=MOVIES.find(x=>x.id===id); if(!m)return;
+  document.getElementById('dialogContent').innerHTML=`
+    <div style="height:8px;border-radius:99px;background:${m.color};margin-bottom:16px"></div>
+    <h3>${m.title}</h3>
+    <p style="color:var(--muted);margin:0 0 12px">${m.en||''}${m.en&&m.en!==m.title?' · ':''}${m.year} · ${m.dur} 分鐘${m.region&&m.region!=="未知"?` · ${m.region}`:''} · ${m.lang==="未知"?"語言未知":m.lang}</p>
+    <div class="meta" style="margin-bottom:12px">${metaChips(m)}</div>
+    <p style="line-height:1.7">${m.desc}</p>
+    <div class="why"><b>推薦理由</b>${buildWhy(m)}</div>
+    <p style="font-size:13px;color:var(--muted);margin-top:14px">燒腦指數：${m.brain}/100 · 適合：${m.with.map(w=>withText[w]||w).join('、')}${m.lgbtq?' · 同性題材':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`:''}${m.tconst?` · <a href="https://www.imdb.com/title/${m.tconst}/" target="_blank" rel="noopener">IMDb 頁面</a>`:''}${m.douban_id?` · <a href="https://movie.douban.com/subject/${m.douban_id}/" target="_blank" rel="noopener">豆瓣頁面</a>`:''}</p>
+    <button class="btn primary" style="width:100%;margin-top:8px" onclick="toggleSave(${m.id},this);document.getElementById('detailDialog').close()">${saved.has(m.id)?'從清單移除':'加入今晚清單'}</button>
+  `;
+  document.getElementById('detailDialog').showModal();
+};
+document.getElementById('closeDialog').onclick=()=>document.getElementById('detailDialog').close();
+document.getElementById('recommendBtn').onclick=()=>{if(!MOVIES.length)return;state.seed++;renderCards();showToast('已按你嘅心情重新配對 3 部');document.getElementById('resultTitle').scrollIntoView({behavior:'smooth',block:'start'});};
+document.getElementById('shuffleBtn').onclick=()=>{if(!MOVIES.length)return;state.seed+=3;renderCards();showToast('換咗一批俾你');};
+
+/* 載入片庫：movies.json 必須經 HTTP(S) 載入（GitHub Pages 或本機伺服器）。
+ * 直接雙擊用 file:// 開啟時，瀏覽器會阻擋 fetch，屆時會顯示以下提示。 */
+document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料（movies.json 約 14 MB，首次載入需時）…</div>';
+fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{
+  MOVIES=data;
+  document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
+  renderCards();renderLib();
+}).catch(err=>{
+  document.getElementById('cards').innerHTML='<div class="empty">載入唔到 movies.json（'+err.message+'）。請用本機伺服器開啟，例如喺呢個資料夾跑 <code>python3 -m http.server</code> 再開 http://localhost:8000 ，或者上載到 GitHub Pages 後再開。直接雙擊用 file:// 開啟時瀏覽器會阻擋讀取 movies.json。</div>';
+});
+</script>
+
+</body>
+</html>
