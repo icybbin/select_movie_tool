@@ -566,7 +566,9 @@ python3 -m http.server 8000
 
 海報只接受官方戲院海報，唔用劇照、演員相、首映相、展覽相或其他相關圖片頂替。逐個 HEAD 驗證原有 2,874 個 poster 網址時，發現 **1,961 個死鏈**（全部係 TMDB 2017 年舊數據集路徑，`image.tmdb.org` 2,139 個入面得 178 個仲有效），死鏈已刪走。其後曾用 Wikidata P18／Commons 圖片補充，但嗰啲圖片多數唔係官方海報（例如《功夫》變成周星馳照片、《阿甘正傳》變成蠟像館長椅），現已全部刪走：Wikidata／Commons `Special:FilePath` 2,123 張，另刪 2 張 Commons thumb 相片同 1 張康城影展海報，共刪 **2,126 張**。當時保留 **910 張官方海報**：TMDB 178 張、維基百科 infobox 732 張（upload.wikimedia.org 726 張＋thumb.wikimedia.org 6 張）。
 
-其後用戶申請咗 TMDB 官方 API key，2026-12-11 用 TMDB 官方 API（`/3/find/{imdb_id}`）按 IMDb 編號逐部補官方海報：對象係有 `tconst` 而冇海報嘅 55,119 部，按評分人數由高至低查，查咗 38,000 部，37,379 部有官方海報、621 部 TMDB 冇海報或搵唔到（留空，唔用其他圖片頂替）。受 `movies.json` 大小上限 24,850,000 字節（GitHub 網頁上傳限 25 MB，留餘地）所限，寫入 **37,345 張**新海報，加到評分人數 16 票嘅電影為止；其餘 17,119 部未查（多數係低票數片），加埋冇 IMDb 編號嘅 1,455 部同 TMDB 冇海報嘅 621 部，全庫仲有 19,229 部冇海報，照舊顯示漸變色塊。新海報嘅 `poster` 欄位只存 TMDB path（例如 `/exbyTbrvRUDKN2mcNEuVor4VFQW.jpg`），唔存完整網址慳空間，網頁顯示時自動加 `https://image.tmdb.org/t/p/w342` 前綴；舊有完整網址（TMDB／維基百科）照舊。**而家全庫共有 38,255 張官方海報**（910 張舊有完整網址＋37,345 張 TMDB API path）。所有海報 `<img>` 保留 `onerror` 後備，載入失敗會隱藏圖片露出色塊，唔會出現爛圖圖示。
+其後用戶申請咗 TMDB 官方 API key，2026-12-11 用 TMDB 官方 API（`/3/find/{imdb_id}`）按 IMDb 編號逐部補官方海報：對象係有 `tconst` 而冇海報嘅 55,119 部，按評分人數由高至低查，查咗 38,000 部，37,379 部有官方海報、621 部 TMDB 冇海報或搵唔到（留空，唔用其他圖片頂替）。受 `movies.json` 大小上限 24,850,000 字節（GitHub 網頁上傳限 25 MB，留餘地）所限，寫入 **37,345 張**新海報，加到評分人數 16 票嘅電影為止；其餘 17,119 部未查（多數係低票數片），加埋冇 IMDb 編號嘅 1,455 部同 TMDB 冇海報嘅 621 部，全庫仲有 19,228 部冇海報，照舊顯示漸變色塊。新海報嘅 `poster` 欄位只存 TMDB path（例如 `/exbyTbrvRUDKN2mcNEuVor4VFQW.jpg`），唔存完整網址慳空間，網頁顯示時自動加 `https://image.tmdb.org/t/p/w342` 前綴；舊有完整網址（TMDB／維基百科）照舊。**而家全庫共有 38,256 張官方海報**（900 張舊有完整網址＋37,356 張 TMDB API path）。所有海報 `<img>` 保留 `onerror` 後備，載入失敗會隱藏圖片露出色塊，唔會出現爛圖圖示。
+
+其後用戶發現精選《小森林》（id 33）嘅維基百科海報其實係《A Little Chaos》嘅海報，於是審查全部 726 張 upload.wikimedia.org 海報：用檔名同片名／英文名詞彙相似度做啟發式檢查，66 張檔名對唔上任何字詞列為可疑，逐個核實（多數係檔名連寫、拼音或英文譯名，屬正確海報），確認錯配或無法核實嘅 10 張已換成 TMDB 官方海報（按 IMDb 編號查）：《小森林》（改用《リトル・フォレスト 夏・秋》同一部戲嘅 TMDB 海報）、The Iron Claw（原係 Anyone But You 海報）、Fractured（原係 Fracture 海報）、Hello！樹先生（原係 The Tree of Life 海報）、我是證人（原係德國片 Who Am I 海報）、好像也沒那麼熱血沸騰（原係前任4海報）、狼的誘惑（原係 Saving Face 海報）、長安道（原係 I See You 海報），另心花路放同 Texas Chainsaw Massacre 檔名只有縮寫無法核實，一併換 TMDB。另幫《小森林 冬春篇》（id 20407）補 TMDB 官方海報。審查後維基百科 infobox 海報剩 722 張。
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 
@@ -623,9 +625,9 @@ Script 做四件事：用 Wikidata SPARQL 搵 2020 年後香港電影補入片�
 
 ### 最終總數（2026-12-11 晚間修訂後）
 
-- **57,484 部**，`movies.json` 24,849,960 字節（少於 25,000,000，貼近上限 24,850,000）。
+- **57,484 部**，`movies.json` 24,849,627 字節（少於 25,000,000，貼近上限 24,850,000）。
 - 按來源：`curated` 38、`imdb` 28,051、`tmdb` 20,771、`douban` 8,513、`wikidata` 110。
 - 譯名：`t_cn` 9,198、`t_hk` 5,782、`t_tw` 18,856、`t_en` 1,677。
-- 官方海報 38,255 部（舊有完整網址 910 張：TMDB 178、維基百科 infobox 732；TMDB 官方 API 新補 path 37,345 張，加到評分人數 16 票為止）；Wikidata／Commons 非官方圖片已全部刪走，TMDB 冇海報嘅 621 部留空。
+- 官方海報 38,256 部（舊有完整網址 900 張：TMDB 178、維基百科 infobox 722；TMDB 官方 API path 37,356 張，加到評分人數 16 票為止，另含審查維基海報後換入嘅 10 張同《小森林 冬春篇》1 張）；Wikidata／Commons 非官方圖片已全部刪走，TMDB 冇海報嘅 621 部留空。
 - Cult 287 部、同性題材 391 部（新增港產片入面 3 部按 Wikidata 類型標籤）。
 - 香港片共 2,757 部，2020 年後 223 部（2020 年 30、2021 年 35、2022 年 31、2023 年 42、2024 年 38、2025 年 36、2026 年 11）。

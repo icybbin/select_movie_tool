@@ -825,7 +825,22 @@ function libList(){
   else if(libLang!=="all")list=list.filter(m=>splitVals(m.lang).includes(libLang));
   if(libLgbtq)list=list.filter(m=>m.lgbtq===true);
   if(libCult)list=list.filter(m=>m.cult===true);
-  if(libQuery)list=list.filter(m=>((m.title+" "+(m.en||"")+" "+(m.t_cn||"")+" "+(m.t_hk||"")+" "+(m.t_tw||"")+" "+(m.t_en||"")+" "+m.lang+" "+m.region+" "+m.genres.join(" ")).toLowerCase().includes(libQuery)));
+  if(libQuery){
+    list=list.filter(m=>((m.title+" "+(m.en||"")+" "+(m.t_cn||"")+" "+(m.t_hk||"")+" "+(m.t_tw||"")+" "+(m.t_en||"")+" "+m.lang+" "+m.region+" "+m.genres.join(" ")).toLowerCase().includes(libQuery)));
+    /* 搜尋結果按相關度排（2026-12-11 新增）：片名／譯名完全等於搜尋字嘅排先，
+     * 其次開頭配對，再按評分人數由高至低。之前跟片庫原有次序，搜「搏擊俱樂部」
+     * 會先見到台譯同名嘅 Female Fight Club（2017，冇海報），以為同 Fight Club
+     * （1999，中譯搏擊俱樂部）係同一部；按相關度加票數排，Fight Club 會排先。
+     * 冇搜尋字嗰陣唔排序，維持片庫原有次序。 */
+    const q=libQuery;
+    const rank=m=>{
+      const fields=[m.title,m.en,m.t_cn,m.t_hk,m.t_tw,m.t_en].filter(Boolean).map(s=>s.toLowerCase());
+      if(fields.some(f=>f===q))return 0;
+      if(fields.some(f=>f.startsWith(q)))return 1;
+      return 2;
+    };
+    list=list.slice().sort((a,b)=>rank(a)-rank(b)||(b.votes||0)-(a.votes||0));
+  }
   return list;
 }
 const libRegionFilter=document.getElementById('libRegionFilter');
