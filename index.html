@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" href="data:,"/>
-<title>找片推薦工具 — 今晚睇咩好？（IMDb＋TMDB＋豆瓣，57,373 部）</title>
+<title>找片推薦工具 — 今晚睇咩好？（IMDb＋TMDB＋豆瓣，57,483 部）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
@@ -53,6 +53,13 @@
   .chips.expanded .chip-extra{display:inline-flex}
   .top-search{display:flex;gap:10px;align-items:center;margin:6px 0 0}
   .top-search input{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:15px}
+  .search-wrap{position:relative;flex:1;min-width:0}
+  .search-wrap input{width:100%;box-sizing:border-box}
+  .suggest{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.18);z-index:30;overflow:hidden}
+  .suggest-item{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:48px;padding:11px 14px;background:none;border:none;border-bottom:1px solid var(--line);color:var(--ink);cursor:pointer;text-align:left;font-size:15px}
+  .suggest-item:last-child{border-bottom:none}
+  .suggest-item:hover,.suggest-item:active{background:var(--surface2)}
+  .suggest-item small{color:var(--muted);white-space:nowrap;font-size:12px}
   .chip small{font-weight:400;color:var(--muted);font-size:12px}
   .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .chip[aria-pressed="true"] small{color:var(--bg);opacity:.7}
@@ -137,14 +144,14 @@
       <p>話我知你而家咩心情、有幾多時間、想輕鬆定燒腦，我幫你喺片庫入面，揀 3 部最啱你今晚狀態嘅片，唔使再無限碌片單。片庫包括 IMDb、TMDB 同豆瓣數據，涵蓋各國各地電影同獨立片，陪你度過漫漫長夜。</p>
     </div>
     <div class="hero-stats">
-      <div class="stat"><b id="statCount">57,373</b><span>部電影（IMDb＋TMDB＋豆瓣）</span></div>
+      <div class="stat"><b id="statCount">57,483</b><span>部電影（IMDb＋TMDB＋豆瓣）</span></div>
       <div class="stat"><b>20</b><span>個電影類別</span></div>
       <div class="stat"><b>3</b><span>部今晚推薦</span></div>
     </div>
   </section>
 
   <div class="top-search">
-    <input id="topSearch" type="search" placeholder="搜尋片名、語言、地區、類別…" aria-label="搜尋片庫">
+    <div class="search-wrap"><input id="topSearch" type="search" placeholder="搜尋片名、語言、地區、類別…" aria-label="搜尋片庫" autocomplete="off"></div>
     <span class="pill" id="topSearchCount" style="display:none"></span>
   </div>
 
@@ -172,9 +179,11 @@
         <button class="chip" data-time="999" aria-pressed="false">幾長都得</button>
       </div>
 
+      <div id="brainSection">
       <h3>輕鬆 ↔ 燒腦</h3>
       <input type="range" id="brainRange" min="0" max="100" value="30" aria-label="輕鬆到燒腦程度">
       <div class="range-row"><span>完全放空</span><span id="brainLabel">輕鬆為主</span><span>全程燒腦</span></div>
+      </div>
 
       <h3>同邊個睇？</h3>
       <div class="chips" id="withChips">
@@ -409,14 +418,14 @@
           <button class="chip" data-liblang="台語" aria-pressed="false">台語</button>
           <button class="chip" data-liblang="其他語言" aria-pressed="false">其他語言</button>
         </div>
-        <input id="libSearch" type="search" placeholder="搜尋片名、語言、地區、類別…" aria-label="搜尋片庫" style="width:100%;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)">
+        <div class="search-wrap" style="margin-top:12px"><input id="libSearch" type="search" placeholder="搜尋片名、語言、地區、類別…" aria-label="搜尋片庫" autocomplete="off" style="width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)"></div>
         <div class="lib-grid" id="libGrid"></div>
         <button class="ghost" id="libMore" style="margin-top:14px">載入更多</button>
       </section>
     </main>
   </div>
 
-  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，唔係即時 AI 分析：按你揀嘅心情、時間、燒腦程度、同行者、類別、地區同語言，用固定計分規則喺 57,373 部電影入面配對。片庫來自 IMDb、TMDB 同豆瓣公開數據，部分資料或有遺漏，串流上架情況請以各平台最新片單為準。</p>
+  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，唔係即時 AI 分析：按你揀嘅心情、時間、燒腦程度、同行者、類別、地區同語言，用固定計分規則喺 57,483 部電影入面配對。片庫來自 IMDb、TMDB、豆瓣同 Wikidata 公開數據，部分資料或有遺漏，串流上架情況請以各平台最新片單為準。</p>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -424,8 +433,8 @@
 <dialog id="detailDialog"><div class="dialog-body"><button class="close" id="closeDialog" aria-label="關閉">×</button><div id="dialogContent"></div></div></dialog>
 
 <script>
-/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,373 部版本（數據分析 / 規則配對，非即時 AI）
- * 片庫由 movies.json 載入（fetch），共 57,373 部：
+/* 找片推薦工具 — IMDb＋TMDB＋豆瓣 57,483 部版本（數據分析 / 規則配對，非即時 AI）
+ * 片庫由 movies.json 載入（fetch），共 57,483 部：
  *   - id 1-38：原版 38 部精選電影，curated metadata（腦力/心情/介紹/推薦理由）原封不動
  *   - id 39-20000：IMDb 公開數據（title.basics + title.ratings，2026-12-10 版本）
  *     按評分人數取首 20,000 名，門檻 4,730 人評分；詳見 README.md
@@ -458,7 +467,7 @@
  * 非精選電影無手寫介紹/理由：desc 只寫事實（年份、類別、評分），
  * why 由 buildWhy() 按使用者當次選擇即時生成，並非逐部手寫。 */
 let MOVIES=[];
-const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","運動","新聞"];
+const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","體育","新聞"];
 let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",lgbtq:false,cult:false,seed:0};
 let saved=new Set();
 let libGenre="全部";
@@ -481,12 +490,15 @@ const libFilter=document.getElementById('libFilter');
   b.onclick=()=>{libGenre=g;libShown=100;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
   libFilter.appendChild(b);
 });
-/* 頂部搜尋框（2026-12-11 新增）同片庫搜尋框雙向同步：共用 libQuery＋renderLib()，
- * 搜尋範圍包括片名、en、中港台英四個譯名、語言、地區、類別；第一次打字自動碌去片庫嗰節。 */
+/* 頂部搜尋框同片庫搜尋框雙向同步：共用 libQuery＋renderLib()，
+ * 搜尋範圍包括片名、en、中港台英四個譯名、語言、地區、類別。
+ * 打字唔會捲動頁面（2026-12-11 用戶要求刪走自動碌去片庫），頁面保持不動。
+ * 搜尋聯想下拉框（2026-12-11 新增）：打字即時顯示最多 10 個配對片名
+ * （displayTitle＋年份＋地區），撳落去開詳情；配對 title／en／t_cn／t_hk／t_tw，
+ * 片名開頭配對優先，其次包含配對，再按評分人數高至低；Esc 或撳其他地方收起。 */
 const libSearch=document.getElementById('libSearch');
 const topSearch=document.getElementById('topSearch');
 const topSearchCount=document.getElementById('topSearchCount');
-let topSearchScrolled=false;
 function updateTopSearchCount(){
   if(!topSearchCount)return;
   const q=topSearch?topSearch.value.trim():'';
@@ -495,20 +507,61 @@ function updateTopSearchCount(){
   topSearchCount.style.display='';
   topSearchCount.textContent=n>0?`搵到 ${n.toLocaleString("en-US")} 部`:'搵唔到符合嘅電影';
 }
-function applySearch(q,scroll){
+function applySearch(q){
   libQuery=q.trim().toLowerCase(); libShown=100;
   if(libSearch && libSearch.value!==q)libSearch.value=q;
   if(topSearch && topSearch.value!==q)topSearch.value=q;
   renderLib(); updateTopSearchCount();
-  if(scroll && q.trim() && !topSearchScrolled){
-    topSearchScrolled=true;
-    const lib=document.querySelector('.library');
-    if(lib)lib.scrollIntoView({behavior:'smooth',block:'start'});
-  }
-  if(!q.trim())topSearchScrolled=false;
 }
-if(libSearch){libSearch.addEventListener('input',()=>applySearch(libSearch.value,false));}
-if(topSearch){topSearch.addEventListener('input',()=>applySearch(topSearch.value,true));}
+if(libSearch){libSearch.addEventListener('input',()=>applySearch(libSearch.value));}
+if(topSearch){topSearch.addEventListener('input',()=>applySearch(topSearch.value));}
+let suggestIndex=null;
+function buildSuggestIndex(){
+  suggestIndex=MOVIES.map(m=>[m,[m.title,m.en,m.t_cn,m.t_hk,m.t_tw].filter(Boolean).map(s=>s.toLowerCase())]);
+}
+function findSuggestions(q){
+  if(!MOVIES.length)return [];
+  if(!suggestIndex)buildSuggestIndex();
+  const starts=[],contains=[];
+  for(const [m,fields] of suggestIndex){
+    if(fields.some(f=>f.startsWith(q)))starts.push(m);
+    else if(fields.some(f=>f.includes(q)))contains.push(m);
+  }
+  const byVotes=(a,b)=>(b.votes||0)-(a.votes||0);
+  starts.sort(byVotes); contains.sort(byVotes);
+  return starts.concat(contains).slice(0,10);
+}
+function setupAutocomplete(input){
+  if(!input||!input.parentElement)return;
+  const box=document.createElement('div');
+  box.className='suggest'; box.style.display='none';
+  input.parentElement.appendChild(box);
+  let timer=null;
+  function hide(){box.style.display='none';}
+  function show(){
+    const q=input.value.trim().toLowerCase();
+    if(!q){hide();return;}
+    const items=findSuggestions(q);
+    box.innerHTML='';
+    if(!items.length){hide();return;}
+    items.forEach(m=>{
+      const btn=document.createElement('button');
+      btn.type='button'; btn.className='suggest-item';
+      const name=document.createElement('span'); name.textContent=displayTitle(m);
+      const meta=document.createElement('small'); meta.textContent=`${m.year}${m.region&&m.region!=="未知"?` · ${m.region}`:''}`;
+      btn.appendChild(name); btn.appendChild(meta);
+      btn.addEventListener('click',()=>{hide();openDetail(m.id);});
+      box.appendChild(btn);
+    });
+    box.style.display='block';
+  }
+  input.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(show,100);});
+  input.addEventListener('focus',show);
+  input.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+  document.addEventListener('click',e=>{if(!input.parentElement.contains(e.target))hide();});
+}
+setupAutocomplete(topSearch);
+setupAutocomplete(libSearch);
 const libMore=document.getElementById('libMore');
 if(libMore){libMore.onclick=()=>{libShown+=200;renderLib();};}
 
@@ -521,7 +574,7 @@ function bindSingle(containerId,attr,cb){
     btn.setAttribute('aria-pressed','true');cb(btn.dataset[attr]);
   });
 }
-bindSingle('moodGrid','mood',v=>{state.mood=v;refreshRecs();});
+bindSingle('moodGrid','mood',v=>{state.mood=v;const bs=document.getElementById('brainSection');if(bs)bs.style.display=v==='cry'?'none':'';refreshRecs();});
 bindSingle('timeChips','time',v=>{state.time=+v;refreshRecs();});
 bindSingle('withChips','with',v=>{state.with=v;refreshRecs();});
 bindSingle('regionChips','region',v=>{state.region=v;refreshRecs();});
@@ -617,7 +670,7 @@ function scoreMovie(m){
   if(m.moods.includes(state.mood))s+=50;
   if(state.mood==="any")s+=20;
   if(m.with.includes(state.with))s+=18;
-  s+= 22 - Math.abs(m.brain-state.brain)*0.22;
+  if(state.mood!=='cry')s+= 22 - Math.abs(m.brain-state.brain)*0.22; /* 想喊一場唔計燒腦接近度（中性，唔加唔減），滑桿同時隱藏 */
   if(state.genres.size===0)s+=8; else { const hit=m.genres.filter(g=>state.genres.has(g)).length; s+=hit*16; if(hit===0)s-=30; }
   if(m.rating!=null)s+= (m.rating-6.5)*4;
   s+= ((m.id*37 + state.seed*13)%17);
@@ -668,11 +721,21 @@ function buildWhy(m){
  * 香港電影只試 t_hk → 主片名（本來就有中文名，唔用 t_tw／t_cn 做後備；冇 t_hk 就用主片名，
  * 中文或英文照用）；台灣電影依次試 t_tw → 主片名（含中文）
  * → t_hk → t_cn；中國電影依次試主片名（含中文）→ t_cn → t_hk → t_tw（主片名通常已經係
- * 本地名，唔用簡體譯名蓋過繁體主片名）；其他地區依次試主片名（含中文）→ t_hk → t_cn → t_tw。
+ * 本地名）；其他地區依次試主片名（含中文）→ t_hk → t_cn → t_tw。
  * 全部都冇中文就用原片名。titleSub() 係副行顯示嘅原本片名：顯示標題同主片名唔同時，
- * 副行顯示返主片名，唔會認唔返部片；標題本身就係主片名時，副行顯示 en（如果同標題唔同）。 */
+ * 副行顯示返主片名，唔會認唔返部片；標題本身就係主片名時，副行顯示 en（如果同標題唔同）。
+ * 合拍片規則（2026-12-11 用戶指示，優先過上面本地優先規則）：地區有兩個或以上值，
+ * 而且包含中國／香港／台灣其中一個，算中國合拍片；有中文優先採用中文做標題，
+ * 但如果中譯同港譯／台譯唔同（繁體化之後仍然唔同，純簡繁差異唔算），就保留英文／其他語言原名，
+ * 唔揀任何一邊中文譯名做標題。原名優先用非中文主片名，主片名係中文先用非中文 en。 */
 function displayTitle(m){
   const regions=splitVals(m.region);
+  const isCoProduction=regions.length>=2 && regions.some(r=>['中國','香港','台灣'].includes(r));
+  if(isCoProduction && m.t_cn && ((m.t_hk && m.t_hk!==m.t_cn) || (m.t_tw && m.t_tw!==m.t_cn))){
+    if(!/[\u4e00-\u9fff]/.test(m.title))return m.title;
+    if(m.en && !/[\u4e00-\u9fff]/.test(m.en))return m.en;
+    return m.title;
+  }
   let order;
   if(regions.includes('香港'))order=['t_hk','title'];
   else if(regions.includes('台灣'))order=['t_tw','title','t_hk','t_cn'];
@@ -689,24 +752,25 @@ function titleSub(m){
   if(d!==m.title)return m.title;
   return (m.en&&m.en!==m.title)?m.en:'';
 }
-/* 譯名（2026-12-11 新增）：只顯示同主片名、顯示標題同 en 都唔同嘅譯名，同一譯名唔重複顯示。
- * 香港電影只顯示香港譯名同英文譯名，唔顯示中國／台灣譯名（數據保留俾搜尋用）；
- * 其他電影次序：本地譯名排先（台灣電影台灣譯名第一、中國電影中國譯名第一），
- * 其餘按中國／香港／台灣／英文次序。 */
+/* 譯名（2026-12-11 新增，格式同日修訂）：短標籤緊湊顯示，例如「中譯：xx　港譯：xx　台譯：xx　英譯：xx」，
+ * 只顯示有嘅，同主片名、顯示標題同 en 都唔同嘅先顯示，同一譯名唔重複顯示。
+ * 香港電影只顯示港譯同英譯，唔顯示中譯／台譯（數據保留俾搜尋用）；
+ * 其他電影次序：本地譯名排先（台灣電影台譯第一、中國電影中譯第一），
+ * 其餘按中譯／港譯／台譯／英譯次序。 */
 function translationRow(m){
   const shown=new Set([m.title,displayTitle(m),(m.en||'').trim()].filter(Boolean));
   const parts=[];
   const regions=splitVals(m.region);
   let entries=regions.includes('香港')
-    ? [["香港",m.t_hk],["英文",m.t_en]]
-    : [["中國",m.t_cn],["香港",m.t_hk],["台灣",m.t_tw],["英文",m.t_en]];
-  const localLabel=regions.includes('香港')?'香港':regions.includes('台灣')?'台灣':regions.includes('中國')?'中國':null;
+    ? [["港譯",m.t_hk],["英譯",m.t_en]]
+    : [["中譯",m.t_cn],["港譯",m.t_hk],["台譯",m.t_tw],["英譯",m.t_en]];
+  const localLabel=regions.includes('香港')?'港譯':regions.includes('台灣')?'台譯':regions.includes('中國')?'中譯':null;
   if(localLabel)entries=[...entries.filter(([label])=>label===localLabel),...entries.filter(([label])=>label!==localLabel)];
   entries.forEach(([label,v])=>{
     if(v && !shown.has(v)){ shown.add(v); parts.push(`${label}：${v}`); }
   });
   if(!parts.length)return '';
-  return `<p style="font-size:13px;color:var(--muted);margin:0 0 12px">譯名：${parts.join(' · ')}</p>`;
+  return `<p style="font-size:13px;color:var(--muted);margin:0 0 12px">${parts.join('　')}</p>`;
 }
 function metaChips(m){
   const chips=[...m.genres];
@@ -721,7 +785,7 @@ function metaChips(m){
 function renderCards(){
   const recs=getRecommendations();
   const cards=document.getElementById('cards');
-  document.getElementById('resultSub').textContent=`根據「${moodText[state.mood]} + ${timeText[state.time]} + ${state.brain<33?'輕鬆為主':state.brain<66?'平衡':'偏燒腦'}」為你配對`;
+  document.getElementById('resultSub').textContent=state.mood==='cry'?`根據「${moodText[state.mood]} + ${timeText[state.time]}」為你配對`:`根據「${moodText[state.mood]} + ${timeText[state.time]} + ${state.brain<33?'輕鬆為主':state.brain<66?'平衡':'偏燒腦'}」為你配對`;
   document.getElementById('emptyState').style.display=recs.length?'none':'block';
   const labels=["今晚首選","第二選擇","驚喜之選"];
   cards.innerHTML=recs.map((m,i)=>`
@@ -818,7 +882,7 @@ if(shuffleBtn2)shuffleBtn2.onclick=doShuffle;
 
 /* 載入片庫：movies.json 必須經 HTTP(S) 載入（GitHub Pages 或本機伺服器）。
  * 直接雙擊用 file:// 開啟時，瀏覽器會阻擋 fetch，屆時會顯示以下提示。 */
-document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料（movies.json 約 24.1 MB，首次載入需時）…</div>';
+document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料（movies.json 約 24.3 MB，首次載入需時）…</div>';
 fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{
   MOVIES=data;
   document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
