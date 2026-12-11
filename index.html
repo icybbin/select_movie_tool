@@ -49,6 +49,10 @@
   .hint{font-size:13px;color:var(--muted);margin:0 0 12px}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
   .chip{appearance:none;border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:9px 13px;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;line-height:1;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+  .chips .chip-extra{display:none}
+  .chips.expanded .chip-extra{display:inline-flex}
+  .top-search{display:flex;gap:10px;align-items:center;margin:6px 0 0}
+  .top-search input{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:15px}
   .chip small{font-weight:400;color:var(--muted);font-size:12px}
   .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   .chip[aria-pressed="true"] small{color:var(--bg);opacity:.7}
@@ -137,6 +141,11 @@
       <div class="stat"><b>3</b><span>部今晚推薦</span></div>
     </div>
   </section>
+
+  <div class="top-search">
+    <input id="topSearch" type="search" placeholder="搜尋片名（中文、英文、中港台譯名都得）…" aria-label="搜尋片庫">
+    <span class="pill" id="topSearchCount" style="display:none"></span>
+  </div>
 
   <div class="layout">
     <!-- Controls -->
@@ -239,7 +248,8 @@
       <h3>語言</h3>
       <div class="chips" id="langChips">
         <button class="chip" data-lang="all" aria-pressed="true">語言不限</button>
-        <button class="chip" data-lang="中文" aria-pressed="false">中文</button>
+        <button class="chip" data-lang="國語" aria-pressed="false">國語</button>
+        <button class="chip" data-lang="廣東話" aria-pressed="false">廣東話</button>
         <button class="chip" data-lang="日文" aria-pressed="false">日文</button>
         <button class="chip" data-lang="韓文" aria-pressed="false">韓文</button>
         <button class="chip" data-lang="英文" aria-pressed="false">英文</button>
@@ -272,29 +282,28 @@
         <button class="chip" data-lang="孟加拉文" aria-pressed="false">孟加拉文</button>
         <button class="chip" data-lang="印尼文" aria-pressed="false">印尼文</button>
         <button class="chip" data-lang="卡納達文" aria-pressed="false">卡納達文</button>
-        <button class="chip" data-lang="廣東話" aria-pressed="false">廣東話</button>
         <button class="chip" data-lang="台語" aria-pressed="false">台語</button>
         <button class="chip" data-lang="其他語言" aria-pressed="false">其他語言</button>
       </div>
-      <p class="hint">語言只適用於有語言資料的電影：3,473 部仍標示為「語言未知」，揀咗指定語言就唔會出現。地區同理，1,545 部地區未知。地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到。</p>
+      <p class="hint">語言只適用於有語言資料嘅電影：3,473 部語言未知、1,544 部地區未知，揀咗指定語言／地區就唔會出現。地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到。</p>
 
       <h3>特別題材</h3>
       <div class="chips">
         <button class="chip chip-accent" id="lgbtqToggle" aria-pressed="false">只看同性題材</button>
         <button class="chip chip-accent" id="cultToggle" aria-pressed="false">只看 Cult 片</button>
       </div>
-      <p class="hint"></p>
+      <p class="hint">同性題材標籤來自維基百科清單同豆瓣「同性」類別，Cult 片標籤按多個 Cult 片來源交叉對上片庫，兩者都唔係按類別或評分估出嚟。Cult 片唔係一種類型，而係一種地位／標籤：多數上映時票房唔大或主流唔受落，靠午夜場、影碟、重播、口碑儲死忠粉絲；風格怪誕、獵奇、惡趣味、黑色幽默、低成本 B 級片、挑戰常規；不等於爛片，亦唔一定係恐怖片。</p>
 
       <button class="cta" id="recommendBtn">✦ 幫我揀 3 部</button>
-      <button class="ghost" id="shuffleBtn">換一批 · 再隨機推介</button>
-      <p class="hint" style="margin-top:12px">小貼士：如果結果太少，試吓放寬時間或者唔揀類別。</p>
+      <button class="ghost" id="shuffleBtn">換一批 · 唔啱可以一直換</button>
+      <p class="hint" style="margin-top:12px">「換一批」可以一直按，每次都係 3 部之前未推過嘅片，唔會重複；推完呢個組合全部片先會由頭再推。小貼士：如果結果太少，試吓放寬時間或者唔揀類別。</p>
     </aside>
 
     <!-- Results -->
     <main>
       <div class="results-head">
         <div><h2 id="resultTitle">為你揀嘅 3 部</h2><p id="resultSub">根據「想放鬆 + 2 小時內」為你配對</p></div>
-        <span class="pill" id="savedPill">今晚清單 · 0 部</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="chip chip-accent" id="shuffleBtn2" style="background:var(--accent);color:#fff;border-color:var(--accent)">換一批 ↻</button><span class="pill" id="savedPill">今晚清單 · 0 部</span></div>
       </div>
       <div class="cards" id="cards"></div>
       <div id="emptyState" class="empty" style="display:none;margin-top:14px">呢個組合暫時冇片完全啱晒，試吓放寬時間到「幾長都得」，或者取消類別、地區、同性題材、Cult 片選擇。</div>
@@ -361,14 +370,14 @@
           <button class="chip chip-accent" id="libLgbtqToggle" aria-pressed="false">只看同性題材</button>
           <button class="chip chip-accent" id="libCultToggle" aria-pressed="false">只看 Cult 片</button>
         </div>
-        <input id="libSearch" type="search" placeholder="搜尋片名（英文或中文）…" aria-label="搜尋片庫" style="width:100%;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)">
+        <input id="libSearch" type="search" placeholder="搜尋片名（中文、英文、中港台譯名都得）…" aria-label="搜尋片庫" style="width:100%;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)">
         <div class="lib-grid" id="libGrid"></div>
         <button class="ghost" id="libMore" style="margin-top:14px">載入更多</button>
       </section>
     </main>
   </div>
 
-  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，非即時 AI 分析：根據你揀嘅心情、時間、燒腦程度、同行者、類別、地區、語言同同性題材，用固定計分規則喺 57,373 部電影入面配對；評分會輕微計入分數（(評分 − 6.5) × 4），低分片唔會只因類別對上就排第一。片庫來自 IMDb 公開數據（datasets.imdbws.com，2026-12-10 版本）、TMDB 電影資料（Hugging Face gaygaaa/THEMOVIEDATASET，2017 年 7 月快照）同豆瓣公開數據集（Hugging Face MangoGoes/douban_movie_info 及 GitHub dengfuping/douban-movies-spider，2025 年收集），IMDb 數據為個人及非商業用途。大部分 2017 年或以前嘅電影已有地區同語言資料（IMDb 電影已按 TMDB 的 IMDb 編號補回產地同原語言），經 Wikidata（按 IMDb 編號對上產地同原語言）同維基百科 infobox 補充後，只剩 1,545 部地區未知、3,473 部語言未知；地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到；2018 年之後嘅新片主要嚟自 IMDb，地區同語言大多未能從 title.akas 可靠咁補回（見下面），但 Wikidata 已補回大部分大眾片；地區、語言名稱用香港本地用法（星加坡、澳洲、紐西蘭；中文、日文、韓文、英文、法文、德文等）；同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，唔係按類別估出嚟。Cult 片唔係一種類型，而係一種地位／標籤：多數上映時票房唔大或主流唔受落，靠午夜場、影碟、重播、口碑儲死忠粉絲；標籤按多個 Cult 片來源交叉對上片庫（共 287 部），唔係按類別或評分估出嚟。非精選電影嘅介紹只係事實資料（年份、類別、評分），推薦理由由程式按你嘅選擇即時生成，並非逐部手寫。串流上架情況會變動，請以各平台最新片單為準。</p>
+  <p style="text-align:center;color:var(--muted);font-size:12px;margin-top:32px">規則配對，唔係即時 AI 分析：按你揀嘅心情、時間、燒腦程度、同行者、類別、地區同語言，用固定計分規則喺 57,373 部電影入面配對。片庫來自 IMDb、TMDB 同豆瓣公開數據，部分資料或有遺漏，串流上架情況請以各平台最新片單為準。</p>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -399,7 +408,7 @@
  * rating_src（IMDb/TMDB/豆瓣）欄位。IMDb 數據本身無語言／地區欄位，已按 TMDB 的 imdb_id
  * 補回，未能對上的電影 lang/region 仍為「未知」，揀指定語言／地區時唔會出現。
  * 地區、語言名稱一律用香港本地用法：星加坡（不用新加坡）、澳洲（不用澳大利亞）、
- * 紐西蘭（不用新西蘭）；語言用「文」不用「語」（中文／日文／韓文／英文／法文／德文等）。
+ * 紐西蘭（不用新西蘭）；語言用「文」不用「語」（國語／日文／韓文／英文／法文／德文等）。
  * 同性題材標籤來自維基百科同性題材電影清單（按故事線清單＋亞洲地區清單）同豆瓣「同性」類別，
  * 唔係按類別估出嚟。
  * 地區／語言（2026-12-11 補充）：Wikidata SPARQL 按 IMDb 編號（wdt:P345）取產地（wdt:P495，全部）
@@ -432,8 +441,34 @@ const libFilter=document.getElementById('libFilter');
   b.onclick=()=>{libGenre=g;libShown=100;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
   libFilter.appendChild(b);
 });
+/* 頂部搜尋框（2026-12-11 新增）同片庫搜尋框雙向同步：共用 libQuery＋renderLib()，
+ * 搜尋範圍包括片名、en 同中港台英四個譯名；第一次打字自動碌去片庫嗰節。 */
 const libSearch=document.getElementById('libSearch');
-if(libSearch){libSearch.addEventListener('input',()=>{libQuery=libSearch.value.trim().toLowerCase();libShown=100;renderLib();});}
+const topSearch=document.getElementById('topSearch');
+const topSearchCount=document.getElementById('topSearchCount');
+let topSearchScrolled=false;
+function updateTopSearchCount(){
+  if(!topSearchCount)return;
+  const q=topSearch?topSearch.value.trim():'';
+  if(!q){ topSearchCount.style.display='none'; return; }
+  const n=libList().length;
+  topSearchCount.style.display='';
+  topSearchCount.textContent=n>0?`搵到 ${n.toLocaleString("en-US")} 部`:'搵唔到符合嘅電影';
+}
+function applySearch(q,scroll){
+  libQuery=q.trim().toLowerCase(); libShown=100;
+  if(libSearch && libSearch.value!==q)libSearch.value=q;
+  if(topSearch && topSearch.value!==q)topSearch.value=q;
+  renderLib(); updateTopSearchCount();
+  if(scroll && q.trim() && !topSearchScrolled){
+    topSearchScrolled=true;
+    const lib=document.querySelector('.library');
+    if(lib)lib.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  if(!q.trim())topSearchScrolled=false;
+}
+if(libSearch){libSearch.addEventListener('input',()=>applySearch(libSearch.value,false));}
+if(topSearch){topSearch.addEventListener('input',()=>applySearch(topSearch.value,true));}
 const libMore=document.getElementById('libMore');
 if(libMore){libMore.onclick=()=>{libShown+=200;renderLib();};}
 
@@ -451,6 +486,41 @@ bindSingle('timeChips','time',v=>state.time=+v);
 bindSingle('withChips','with',v=>state.with=v);
 bindSingle('regionChips','region',v=>state.region=v);
 bindSingle('langChips','lang',v=>state.lang=v);
+
+/* 地區／語言篩選收摺（2026-12-11 新增）：預設只顯示常見選項，其餘收埋；
+ * 展開掣放喺容器外面（唔會誤觸 bindSingle／片庫篩選監聽）；揀咗收埋咗嘅項目會自動保持展開，
+ * 收起時如果已選項目係收埋咗嗰粒，就唔收住。 */
+function setupCollapsible(containerId,visibleCount,moreLabel,chipSelector){
+  const el=document.getElementById(containerId);
+  if(!el)return;
+  const chips=[...el.querySelectorAll(chipSelector||'button')];
+  if(chips.length<=visibleCount)return;
+  chips.forEach((b,i)=>{ if(i>=visibleCount)b.classList.add('chip-extra'); });
+  const btn=document.createElement('button');
+  btn.type='button'; btn.className='chip'; btn.style.marginTop='8px';
+  btn.textContent=moreLabel+' ▾';
+  btn.setAttribute('aria-expanded','false');
+  btn.onclick=()=>{
+    if(el.classList.contains('expanded')){
+      const sel=el.querySelector('button[aria-pressed="true"].chip-extra');
+      if(sel){ showToast('已選嘅項目喺展開狀態先見到'); return; }
+    }
+    const expanded=el.classList.toggle('expanded');
+    btn.textContent=expanded?'收起 ▲':moreLabel+' ▾';
+    btn.setAttribute('aria-expanded',String(expanded));
+  };
+  el.insertAdjacentElement('afterend',btn);
+  el.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b)return;
+    if(b.classList.contains('chip-extra') && !el.classList.contains('expanded')){
+      el.classList.add('expanded');
+      btn.textContent='收起 ▲'; btn.setAttribute('aria-expanded','true');
+    }
+  });
+}
+setupCollapsible('regionChips',8,'更多地區');
+setupCollapsible('langChips',6,'更多語言');
+setupCollapsible('libRegionFilter',8,'更多地區','[data-libregion]');
 const lgbtqToggle=document.getElementById('lgbtqToggle');
 if(lgbtqToggle){lgbtqToggle.onclick=()=>{state.lgbtq=!state.lgbtq;lgbtqToggle.setAttribute('aria-pressed',String(state.lgbtq));};}
 const cultToggle=document.getElementById('cultToggle');
@@ -459,15 +529,15 @@ if(cultToggle){cultToggle.onclick=()=>{state.cult=!state.cult;cultToggle.setAttr
 const brainRange=document.getElementById('brainRange'), brainLabel=document.getElementById('brainLabel');
 brainRange.addEventListener('input',()=>{state.brain=+brainRange.value;brainLabel.textContent=state.brain<33?"輕鬆為主":state.brain<66?"輕鬆與思考平衡":"偏燒腦";});
 
-/* 語言篩選：大部分 2017 年或以前的電影有語言資料（中文／日文／韓文／英文／法文／德文等，
+/* 語言篩選：大部分 2017 年或以前的電影有語言資料（國語／日文／韓文／英文／法文／德文等，
  * 香港本地用法，用「文」不用「語」），可以篩選；IMDb title.basics 本身無語言欄位，已按 TMDB
  * 的 imdb_id 補回；2018 年之後的新片語言唔用 title.akas 補（驗證準確率太低，見上面），
- * 全庫仍有 14,208 部電影 lang="未知"，揀指定語言時唔會出現，只有揀「語言不限」先會出現。
- * 地區同理：仍有 14,317 部電影 region="未知"（其中 2018 年後新片佔 13,101 部）。「其他地區」／「其他語言」指唔喺上面按鈕清單
+ * 全庫仍有 3,473 部電影 lang="未知"，揀指定語言時唔會出現，只有揀「語言不限」先會出現。
+ * 地區同理：仍有 1,544 部電影 region="未知"（其中 2018 年後新片佔 13,101 部）。「其他地區」／「其他語言」指唔喺上面按鈕清單
  * 入面嘅地區／語言（例如智利、保加利亞、羅馬尼亞文等）。
  * 同性題材：只有 lgbtq=true 的電影先會出現。 */
 const MAIN_REGIONS=new Set(["中國", "台灣", "香港", "日本", "韓國", "美國", "英國", "法國", "加拿大", "德國", "意大利", "印度", "俄羅斯", "西班牙", "澳洲", "瑞典", "丹麥", "比利時", "芬蘭", "巴西", "墨西哥", "波蘭", "阿根廷", "荷蘭", "捷克", "愛爾蘭", "奧地利", "土耳其", "挪威", "希臘", "匈牙利", "紐西蘭", "瑞士", "泰國", "以色列", "伊朗", "羅馬尼亞", "菲律賓", "塞爾維亞", "南非", "葡萄牙", "星加坡", "馬來西亞", "印尼", "越南", "埃及", "智利", "烏克蘭", "盧森堡", "冰島", "保加利亞", "克羅地亞", "愛沙尼亞"]);
-const MAIN_LANGS=new Set(["中文", "日文", "韓文", "英文", "法文", "德文", "意大利文", "西班牙文", "葡萄牙文", "俄文", "印地文", "瑞典文", "丹麥文", "芬蘭文", "荷蘭文", "挪威文", "波蘭文", "捷克文", "希臘文", "土耳其文", "匈牙利文", "波斯文", "泰文", "泰米爾文", "塞爾維亞文", "希伯來文", "泰盧固文", "馬拉雅拉姆文", "阿拉伯文", "孟加拉文", "印尼文", "卡納達文", "廣東話", "台語"]);
+const MAIN_LANGS=new Set(["國語", "日文", "韓文", "英文", "法文", "德文", "意大利文", "西班牙文", "葡萄牙文", "俄文", "印地文", "瑞典文", "丹麥文", "芬蘭文", "荷蘭文", "挪威文", "波蘭文", "捷克文", "希臘文", "土耳其文", "匈牙利文", "波斯文", "泰文", "泰米爾文", "塞爾維亞文", "希伯來文", "泰盧固文", "馬拉雅拉姆文", "阿拉伯文", "孟加拉文", "印尼文", "卡納達文", "廣東話", "台語"]);
 /* 地區、語言可以有多個值，用「 / 」連接（例如「美國 / 英國」）：拆開之後，任一等於所選即算符合。
  * 「其他地區」／「其他語言」指拆開後有任何一個值唔喺按鈕清單入面。 */
 function splitVals(s){ return (s||'').split(' / ').map(x=>x.trim()).filter(Boolean); }
@@ -496,15 +566,30 @@ function scoreMovie(m){
   s+= ((m.id*37 + state.seed*13)%17);
   return s;
 }
+/* 換一批唔重複（2026-12-11 修訂）：記住喺今次篩選條件下已經推過嘅片，換批時唔會再推同一部；
+ * 轉咗心情／時間／燒腦／同行者／類別／地區／語言／題材，條件唔同咗就會由頭計過；
+ * 如果呢個組合得返唔夠 3 部未推過，就由頭再推一次，並彈提示話你知。 */
+let shownIds=new Set();
+let shownSig='';
+let poolReset=false;
+function filterSig(){ return [state.mood,state.time,state.brain,state.with,[...state.genres].sort().join(','),state.lang,state.region,state.lgbtq,state.cult].join('|'); }
 function getRecommendations(){
   if(!MOVIES.length)return [];
+  const sig=filterSig();
+  if(sig!==shownSig){ shownSig=sig; shownIds.clear(); }
+  poolReset=false;
   let pool=MOVIES.filter(m=>m.dur<=state.time && langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
   if(state.genres.size>0){
     const filtered=pool.filter(m=>m.genres.some(g=>state.genres.has(g)));
     if(filtered.length>=3)pool=filtered;
   }
   if(pool.length<3) pool=MOVIES.filter(m=>langMatch(m) && regionMatch(m) && lgbtqMatch(m) && cultMatch(m));
-  return pool.map(m=>({m,s:scoreMovie(m)})).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.m);
+  const fresh=pool.filter(m=>!shownIds.has(m.id));
+  if(fresh.length>=3)pool=fresh;
+  else if(pool.length>3){ shownIds.clear(); poolReset=true; }
+  const top=pool.map(m=>({m,s:scoreMovie(m)})).sort((a,b)=>b.s-a.s).slice(0,3).map(x=>x.m);
+  top.forEach(m=>shownIds.add(m.id));
+  return top;
 }
 const moodText={relax:"想放鬆",laugh:"想大笑",heal:"想療癒",cry:"想喊一場",brain:"想燒腦",thrill:"想刺激",romance:"想浪漫",any:"隨便都得"};
 const timeText={90:"90 分鐘內",120:"2 小時內",150:"2.5 小時內",999:"幾長都得"};
@@ -521,6 +606,16 @@ function buildWhy(m){
   if(m.rating!=null)parts.push(`${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`);
   if(m.dur<=state.time)parts.push(`片長 ${m.dur} 分鐘，啱你揀嘅時間`);
   return parts.join("；")+"。";
+}
+/* 譯名（2026-12-11 新增）：只顯示同主片名同 en 都唔同嘅譯名，同一譯名唔重複顯示。 */
+function translationRow(m){
+  const shown=new Set([m.title,(m.en||'').trim()].filter(Boolean));
+  const parts=[];
+  [["中國",m.t_cn],["香港",m.t_hk],["台灣",m.t_tw],["英文",m.t_en]].forEach(([label,v])=>{
+    if(v && !shown.has(v)){ shown.add(v); parts.push(`${label}：${v}`); }
+  });
+  if(!parts.length)return '';
+  return `<p style="font-size:13px;color:var(--muted);margin:0 0 12px">譯名：${parts.join(' · ')}</p>`;
 }
 function metaChips(m){
   const chips=[...m.genres];
@@ -562,7 +657,7 @@ function libList(){
   else if(libRegion!=="全部")list=list.filter(m=>splitVals(m.region).includes(libRegion));
   if(libLgbtq)list=list.filter(m=>m.lgbtq===true);
   if(libCult)list=list.filter(m=>m.cult===true);
-  if(libQuery)list=list.filter(m=>(m.title+" "+(m.en||"")).toLowerCase().includes(libQuery));
+  if(libQuery)list=list.filter(m=>((m.title+" "+(m.en||"")+" "+(m.t_cn||"")+" "+(m.t_hk||"")+" "+(m.t_tw||"")+" "+(m.t_en||"")).toLowerCase().includes(libQuery)));
   return list;
 }
 const libRegionFilter=document.getElementById('libRegionFilter');
@@ -598,6 +693,7 @@ window.openDetail=function(id){
     <h3>${m.title}</h3>
     <p style="color:var(--muted);margin:0 0 12px">${m.en||''}${m.en&&m.en!==m.title?' · ':''}${m.year} · ${m.dur} 分鐘${m.region&&m.region!=="未知"?` · ${m.region}`:''} · ${m.lang==="未知"?"語言未知":m.lang}</p>
     <div class="meta" style="margin-bottom:12px">${metaChips(m)}</div>
+    ${translationRow(m)}
     <p style="line-height:1.7">${m.desc}</p>
     <div class="why"><b>推薦理由</b>${buildWhy(m)}</div>
     <p style="font-size:13px;color:var(--muted);margin-top:14px">燒腦指數：${m.brain}/100 · 適合：${m.with.map(w=>withText[w]||w).join('、')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`:''}${m.tconst?` · <a href="https://www.imdb.com/title/${m.tconst}/" target="_blank" rel="noopener">IMDb 頁面</a>`:''}${m.douban_id?` · <a href="https://movie.douban.com/subject/${m.douban_id}/" target="_blank" rel="noopener">豆瓣頁面</a>`:''}</p>
@@ -607,7 +703,10 @@ window.openDetail=function(id){
 };
 document.getElementById('closeDialog').onclick=()=>document.getElementById('detailDialog').close();
 document.getElementById('recommendBtn').onclick=()=>{if(!MOVIES.length)return;state.seed++;renderCards();showToast('已按你嘅心情重新配對 3 部');document.getElementById('resultTitle').scrollIntoView({behavior:'smooth',block:'start'});};
-document.getElementById('shuffleBtn').onclick=()=>{if(!MOVIES.length)return;state.seed+=3;renderCards();showToast('換咗一批俾你');};
+function doShuffle(){ if(!MOVIES.length)return; state.seed+=3; renderCards(); showToast(poolReset?'呢個組合已經推完一圈，由頭再推一次':'換咗一批俾你，之前推過嘅唔會再出現'); }
+document.getElementById('shuffleBtn').onclick=doShuffle;
+const shuffleBtn2=document.getElementById('shuffleBtn2');
+if(shuffleBtn2)shuffleBtn2.onclick=doShuffle;
 
 /* 載入片庫：movies.json 必須經 HTTP(S) 載入（GitHub Pages 或本機伺服器）。
  * 直接雙擊用 file:// 開啟時，瀏覽器會阻擋 fetch，屆時會顯示以下提示。 */
