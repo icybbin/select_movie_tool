@@ -130,6 +130,12 @@
   }
   @media(max-width:520px){.lib-grid{grid-template-columns:1fr}.mood-grid{grid-template-columns:1fr 1fr}}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#141414">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="找片">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <div class="wrap">
@@ -295,26 +301,24 @@
         <button class="chip" data-lang="台語" aria-pressed="false">台語</button>
         <button class="chip" data-lang="其他語言" aria-pressed="false">其他語言</button>
       </div>
-      
-      <p class="hint">語言只適用於有語言資料嘅電影，揀咗指定語言／地區就唔會出現。地區、語言可以有多個值（例如「美國/英國」），揀其中一個就篩得到。</p>
+      <p class="hint">語言只適用於有語言資料嘅電影：3,473 部語言未知、1,544 部地區未知，揀咗指定語言／地區就唔會出現。地區、語言可以有多個值（例如「美國 / 英國」），揀其中一個就篩得到。</p>
 
       <h3>特別題材</h3>
       <div class="chips">
         <button class="chip chip-accent" id="lgbtqToggle" aria-pressed="false">只看同性題材</button>
         <button class="chip chip-accent" id="cultToggle" aria-pressed="false">只看 Cult 片</button>
       </div>
-      
-      <p class="hint"></p>
+      <p class="hint">同性題材標籤來自維基百科清單同豆瓣「同性」類別，Cult 片標籤按多個 Cult 片來源交叉對上片庫，兩者都唔係按類別或評分估出嚟。Cult 片唔係一種類型，而係一種地位／標籤：多數上映時票房唔大或主流唔受落，靠午夜場、影碟、重播、口碑儲死忠粉絲；風格怪誕、獵奇、惡趣味、黑色幽默、低成本 B 級片、挑戰常規；不等於爛片，亦唔一定係恐怖片。</p>
 
       <button class="cta" id="recommendBtn">✦ 幫我揀 3 部</button>
       <button class="ghost" id="shuffleBtn">換一批 · 唔啱可以一直換</button>
-      <p class="hint" style="margin-top:12px"> 小貼士：如果結果太少，試吓放寬時間或者唔揀類別。</p>
+      <p class="hint" style="margin-top:12px">「換一批」可以一直按，每次都係 3 部之前未推過嘅片，唔會重複；推完呢個組合全部片先會由頭再推。小貼士：如果結果太少，試吓放寬時間或者唔揀類別。</p>
     </aside>
 
     <!-- Results -->
     <main>
       <div class="results-head">
-        <div><h2 id="resultTitle">為你揀嘅3部</h2><p id="resultSub">根據「想放鬆 + 2小時內」為你配對</p></div>
+        <div><h2 id="resultTitle">為你揀嘅 3 部</h2><p id="resultSub">根據「想放鬆 + 2 小時內」為你配對</p></div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="chip chip-accent" id="shuffleBtn2" style="background:var(--accent);color:#fff;border-color:var(--accent)">換一批 ↻</button><span class="pill" id="savedPill">今晚清單 · 0 部</span></div>
       </div>
       <div class="cards" id="cards"></div>
@@ -748,7 +752,7 @@ function displayTitle(m){
   if(regions.includes('香港'))order=['t_hk','title'];
   else if(regions.includes('台灣'))order=['t_tw','title','t_hk','t_cn'];
   else if(regions.includes('中國'))order=['title','t_cn','t_hk','t_tw'];
-  else order=['title','t_hk','t_cn','t_tw'];
+  else order=['t_hk','title','t_cn','t_tw'];
   for(const k of order){
     const v=k==='title'?m.title:m[k];
     if(v&&/[\u4e00-\u9fff]/.test(v))return v;
@@ -906,8 +910,33 @@ if(shuffleBtn2)shuffleBtn2.onclick=doShuffle;
 /* 載入片庫：movies.json 必須經 HTTP(S) 載入（GitHub Pages 或本機伺服器）。
  * 直接雙擊用 file:// 開啟時，瀏覽器會阻擋 fetch，屆時會顯示以下提示。 */
 document.getElementById('cards').innerHTML='<div class="empty">載入緊片庫資料（movies.json 約 24.3 MB，首次載入需時）…</div>';
-fetch('movies.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{
+/* cache:'no-cache'：每次向伺服器驗證版本，有新版即用新版，冇變就用返快取，
+ * 唔使再加 ?v= 或者強制重新整理先見到更新（GitHub Pages 預設快取 10 分鐘）。 */
+fetch('movies.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(data=>{
   MOVIES=data;
+  /* 自訂海報（可選）：repo 根目錄放 custom_posters.json，格式 {"片名":"posters/xxx.jpg"}
+   * 或者 {"片名 (年份)":"https://…"}，片名可用主片名／英文名／中港台譯名。
+   * 有自訂海報嘅戲優先顯示嗰張，每月自動更新唔會覆蓋呢個檔案。冇呢個檔案就照常。 */
+  return fetch('custom_posters.json',{cache:'no-cache'})
+    .then(r=>r.ok?r.json():{})
+    .catch(()=>({}))
+    .then(custom=>{
+      if(custom&&typeof custom==='object'){
+        const norm=s=>String(s||'').trim().toLowerCase();
+        const byKey={};
+        Object.keys(custom).forEach(k=>{if(custom[k])byKey[norm(k)]=custom[k];});
+        if(Object.keys(byKey).length){
+          MOVIES.forEach(m=>{
+            const names=[m.title,m.en,m.t_hk,m.t_cn,m.t_tw,m.t_en].filter(Boolean);
+            for(const n of names){
+              const hit=byKey[norm(n+' ('+m.year+')')]||byKey[norm(n)];
+              if(hit){m.poster=hit;break;}
+            }
+          });
+        }
+      }
+    });
+}).then(()=>{
   document.getElementById('statCount').textContent=MOVIES.length.toLocaleString("en-US");
   renderCards();renderLib();
 }).catch(err=>{
