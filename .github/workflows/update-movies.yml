@@ -1,0 +1,45 @@
+# 找片推薦工具每月自動更新
+# 放去 repo 嘅 .github/workflows/update-movies.yml
+# 排程：每月 1 號 UTC 00:00，即香港時間每月 1 號朝早 08:00。
+# 亦可以喺 Actions 頁面手動觸發，或者用 cron-job.org 經 workflow_dispatch API 觸發
+# （同美股簡報一樣，GitHub 會顯示為手動觸發）。
+name: 每月自動更新片庫
+
+on:
+  schedule:
+    - cron: "0 0 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install OpenCC
+        run: pip install opencc-python-reimplemented
+
+      - name: 更新片庫
+        id: update
+        run: python update_movies.py
+
+      - name: 有改動先 commit 同 push
+        run: |
+          if git diff --quiet; then
+            echo "冇改動，唔 commit。"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add movies.json index.html README.md
+          git commit -m "每月自動更新片庫：新增 ${{ steps.update.outputs.added_count }} 部港產片，總數 ${{ steps.update.outputs.new_total }} 部"
+          git push
