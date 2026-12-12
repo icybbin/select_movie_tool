@@ -474,7 +474,7 @@
  * why 由 buildWhy() 按使用者當次選擇即時生成，並非逐部手寫。 */
 let MOVIES=[];
 const GENRES=["劇情","喜劇","懸疑","愛情","動作","科幻","動畫","犯罪","家庭","恐怖","奇幻","音樂","冒險","傳記","紀錄","歷史","戰爭","西部","體育","新聞"];
-let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",lgbtq:false,cult:false,seed:0};
+let state={mood:"relax",time:120,brain:30,with:"solo",genres:new Set(),lang:"all",region:"全部",lgbtq:false,cult:false,seed:Math.floor(Math.random()*100000)};
 let saved=new Set();
 let libGenre="全部";
 let libRegion="全部";
@@ -682,7 +682,8 @@ function scoreMovie(m){
   /* 音樂會／演奏會／棟篤笑／歌舞舞台等唔算嚴格意義電影，推薦時排後啲
    * （用戶 2026-12-12 指示）；片庫搜尋同篩選唔受影響，照樣搵得到。 */
   if(/音樂會|演奏會|獨奏會|棟篤笑|演唱會|歌舞|L\.O\.V\.E in F\.R\.A\.M\.E\.S|雲南映象/.test(m.title))s-=45;
-  s+= ((m.id*37 + state.seed*13)%17);
+  /* 隨機種子每次開頁唔同，同一組選項每次出嘅 6 部都會有變化，唔會次次一樣 */
+  s+= (((m.id*2654435761 + state.seed*40503)>>>0)%40);
   return s;
 }
 /* 換一批唔重複（2026-12-11 修訂）：記住喺今次篩選條件下已經推過嘅片，換批時唔會再推同一部；
