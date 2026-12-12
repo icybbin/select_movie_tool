@@ -679,6 +679,9 @@ function scoreMovie(m){
   if(state.mood!=='cry')s+= 22 - Math.abs(m.brain-state.brain)*0.22; /* 想喊一場唔計燒腦接近度（中性，唔加唔減），滑桿同時隱藏 */
   if(state.genres.size===0)s+=8; else { const hit=m.genres.filter(g=>state.genres.has(g)).length; s+=hit*16; if(hit===0)s-=30; }
   if(m.rating!=null)s+= (m.rating-6.5)*4;
+  /* 音樂會／演奏會／棟篤笑／歌舞舞台等唔算嚴格意義電影，推薦時排後啲
+   * （用戶 2026-12-12 指示）；片庫搜尋同篩選唔受影響，照樣搵得到。 */
+  if(/音樂會|演奏會|獨奏會|棟篤笑|演唱會|歌舞|L\.O\.V\.E in F\.R\.A\.M\.E\.S|雲南映象/.test(m.title))s-=45;
   s+= ((m.id*37 + state.seed*13)%17);
   return s;
 }
