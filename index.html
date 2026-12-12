@@ -719,14 +719,17 @@ const withText={solo:"自己睇",friends:"同朋友",partner:"同伴侶",family:
 
 /* 推薦理由：精選電影用原版手寫 why；其餘電影按當次選擇即時生成，
  * 只用已知的配對條件（心情、類別、燒腦指數、IMDb 評分、片長），不編造劇情。 */
-function buildWhy(m){
+function buildWhy(m,fromRec){
   if(m.why)return m.why;
   const parts=[];
-  if(state.mood!=="any")parts.push(`你揀咗「${moodText[state.mood]}」，呢部係${m.genres.join("、")}片`);
+  /* 上面推薦篩選同下面片庫篩選互相獨立：只有由「為你揀 3 部」開詳情，
+   * 推薦理由先引用上面揀嘅心情同時間；由片庫／搜尋開就用中性講法。 */
+  if(fromRec && state.mood!=="any")parts.push(`你揀咗「${moodText[state.mood]}」，呢部係${m.genres.join("、")}片`);
   else parts.push(`呢部係${m.genres.join("、")}片`);
   parts.push(`燒腦指數 ${m.brain}/100`);
   if(m.rating!=null)parts.push(`${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`);
-  if(m.dur<=state.time)parts.push(`片長 ${m.dur} 分鐘，啱你揀嘅時間`);
+  if(fromRec && m.dur<=state.time)parts.push(`片長 ${m.dur} 分鐘，啱你揀嘅時間`);
+  else parts.push(`片長 ${m.dur} 分鐘`);
   return parts.join("；")+"。";
 }
 /* 卡片標題：本地電影優先使用本地譯名（2026-12-11 修訂，嚴格按地區來源，唔做港台互補）：
@@ -810,9 +813,9 @@ function renderCards(){
       <div class="card-body">
         <div class="meta">${metaChips(m)}</div>
         <p class="desc">${m.desc}</p>
-        <div class="why"><b>點解啱你今晚</b>${buildWhy(m)}</div>
+        <div class="why"><b>點解啱你今晚</b>${buildWhy(m,true)}</div>
         <div class="card-foot">
-          <button class="btn" onclick="openDetail(${m.id})">睇詳情</button>
+          <button class="btn" onclick="openDetail(${m.id},true)">睇詳情</button>
           <button class="btn ${saved.has(m.id)?'saved':'primary'}" onclick="toggleSave(${m.id},this)">${saved.has(m.id)?'✓ 已加入清單':'加入今晚清單'}</button>
         </div>
       </div>
@@ -882,7 +885,7 @@ function renderLib(){
 function updateSavedPill(){document.getElementById('savedPill').textContent=`今晚清單 · ${saved.size} 部`;}
 function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
 window.toggleSave=function(id,btn){ if(saved.has(id)){saved.delete(id);showToast('已從今晚清單移除')}else{saved.add(id);showToast('已加入今晚清單，慢慢揀')} renderCards(); };
-window.openDetail=function(id){
+window.openDetail=function(id,fromRec){
   const m=MOVIES.find(x=>x.id===id); if(!m)return;
   const descSrc = m.curated ? '' : (!/^\d{4}年/.test(m.desc) ? (m.ds==='wiki' ? 'Wikipedia' : 'TMDB') : '');
   document.getElementById('dialogContent').innerHTML=`
@@ -894,7 +897,7 @@ window.openDetail=function(id){
     ${translationRow(m)}
     <p style="line-height:1.7">${m.desc}</p>
     ${descSrc?`<p style="font-size:12px;color:var(--muted);margin:-4px 0 0">劇情簡介來源：${descSrc}（原文，略作截短）</p>`:''}
-    <div class="why"><b>推薦理由</b>${buildWhy(m)}</div>
+    <div class="why"><b>推薦理由</b>${buildWhy(m,fromRec)}</div>
     <p style="font-size:13px;color:var(--muted);margin-top:14px">燒腦指數：${m.brain}/100 · 適合：${m.with.map(w=>withText[w]||w).join('、')}${m.lgbtq?' · 同性題材':''}${m.cult?' · Cult 片':''}${m.rating!=null?` · ${m.rating_src||'IMDb'} ${m.rating.toFixed(1)} 分（${m.votes.toLocaleString("en-US")} 人評分）`:''}${m.tconst?` · <a href="https://www.imdb.com/title/${m.tconst}/" target="_blank" rel="noopener">IMDb 頁面</a>`:''}${m.douban_id?` · <a href="https://movie.douban.com/subject/${m.douban_id}/" target="_blank" rel="noopener">豆瓣頁面</a>`:''}</p>
     <button class="btn primary" style="width:100%;margin-top:8px" onclick="toggleSave(${m.id},this);document.getElementById('detailDialog').close()">${saved.has(m.id)?'從清單移除':'加入今晚清單'}</button>
   `;
