@@ -77,12 +77,12 @@
   .ghost{width:100%;margin-top:8px;background:transparent;border:1px solid var(--line);border-radius:12px;padding:11px;font-weight:600;cursor:pointer;color:var(--ink)}
   /* results */
   .results-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
-  .results-head h2{font-family:"Noto Serif TC",serif;font-size:28px;line-height:1;margin:0}
+  .results-head h2{font-family:"Noto Serif TC",serif;font-size:34px;line-height:1;margin:0}
   .results-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
   .pill{font-size:12px;letter-spacing:.08em;border:1px solid var(--line);background:var(--surface);padding:6px 10px;border-radius:999px;white-space:nowrap}
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
-  .poster{height:190px;position:relative;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;overflow:hidden}
+  .poster{height:280px;position:relative;padding:16px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;overflow:hidden}
   .poster-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
   .poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.45))}
   .poster-top{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start}
@@ -106,8 +106,8 @@
   .library{margin-top:28px}
   .lib-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
   .lib-head h2{font-family:"Noto Serif TC",serif;font-size:26px;margin:0}
-  .lib-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
-  .mini{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left}
+  .lib-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+  .mini{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px;cursor:pointer;text-align:left}
   .mini:hover{border-color:var(--ink)}
   .mini-top{height:6px;border-radius:999px;margin-bottom:12px}
   .mini b{font-size:15px;line-height:1.3;display:block}
@@ -481,7 +481,7 @@ let libRegion="全部";
 let libLang="all";
 let libLgbtq=false;
 let libCult=false;
-let libShown=100;
+let libShown=24;
 let libQuery="";
 
 const genreChips=document.getElementById('genreChips');
@@ -493,7 +493,7 @@ GENRES.forEach(g=>{
 const libFilter=document.getElementById('libFilter');
 ["全部",...GENRES].forEach(g=>{
   const b=document.createElement('button');b.className='chip';b.textContent=g;b.setAttribute('aria-pressed',g==="全部"?'true':'false');
-  b.onclick=()=>{libGenre=g;libShown=100;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
+  b.onclick=()=>{libGenre=g;libShown=24;[...libFilter.children].forEach(c=>c.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');renderLib()};
   libFilter.appendChild(b);
 });
 /* 頂部搜尋框同片庫搜尋框雙向同步：共用 libQuery＋renderLib()，
@@ -514,7 +514,7 @@ function updateTopSearchCount(){
   topSearchCount.textContent=n>0?`搵到 ${n.toLocaleString("en-US")} 部`:'搵唔到符合嘅電影';
 }
 function applySearch(q){
-  libQuery=q.trim().toLowerCase(); libShown=100;
+  libQuery=q.trim().toLowerCase(); libShown=24;
   if(libSearch && libSearch.value!==q)libSearch.value=q;
   if(topSearch && topSearch.value!==q)topSearch.value=q;
   renderLib(); updateTopSearchCount();
@@ -569,7 +569,7 @@ function setupAutocomplete(input){
 setupAutocomplete(topSearch);
 setupAutocomplete(libSearch);
 const libMore=document.getElementById('libMore');
-if(libMore){libMore.onclick=()=>{libShown+=200;renderLib();};}
+if(libMore){libMore.onclick=()=>{libShown+=48;renderLib();};}
 
 function bindSingle(containerId,attr,cb){
   const el=document.getElementById(containerId);
@@ -858,16 +858,16 @@ function libList(){
 const libRegionFilter=document.getElementById('libRegionFilter');
 if(libRegionFilter){libRegionFilter.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
-  if(btn.id==='libLgbtqToggle'){libLgbtq=!libLgbtq;btn.setAttribute('aria-pressed',String(libLgbtq));libShown=100;renderLib();return;}
-  if(btn.id==='libCultToggle'){libCult=!libCult;btn.setAttribute('aria-pressed',String(libCult));libShown=100;renderLib();return;}
-  libRegion=btn.dataset.libregion;libShown=100;
+  if(btn.id==='libLgbtqToggle'){libLgbtq=!libLgbtq;btn.setAttribute('aria-pressed',String(libLgbtq));libShown=24;renderLib();return;}
+  if(btn.id==='libCultToggle'){libCult=!libCult;btn.setAttribute('aria-pressed',String(libCult));libShown=24;renderLib();return;}
+  libRegion=btn.dataset.libregion;libShown=24;
   [...libRegionFilter.querySelectorAll('[data-libregion]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
   renderLib();
 });}
 const libLangFilter=document.getElementById('libLangFilter');
 if(libLangFilter){libLangFilter.addEventListener('click',e=>{
   const btn=e.target.closest('button');if(!btn)return;
-  libLang=btn.dataset.liblang;libShown=100;
+  libLang=btn.dataset.liblang;libShown=24;
   [...libLangFilter.querySelectorAll('[data-liblang]')].forEach(c=>c.setAttribute('aria-pressed',c===btn?'true':'false'));
   renderLib();
 });}
